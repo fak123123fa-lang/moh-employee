@@ -4849,7 +4849,9 @@ let sr=0;addEventListener('scroll',()=>{if(sr)return;sr=requestAnimationFrame(()
 (function(){
 let BN=[];try{BN=JSON.parse(ls('rw-bnr')||'[]')}catch(_){}
 let bi=0,bt=null,manual=false;
-function draw(){const w=$('bnr');if(!w)return;w.hidden=!BN.length;if(!BN.length)return;
+function draw(){const w=$('bnr');if(!w)return;
+  try{if(!BN.some(b=>b&&b.img==='media/sahaya.mp4'))BN.unshift({img:'media/sahaya.mp4'});}catch(_){}
+  w.hidden=!BN.length;if(!BN.length)return;
   $('bnrTr').innerHTML=BN.map((b,i)=>{const vid=b.img&&/\.(mp4|webm)(\?|#|$)/i.test(b.img);const inner=`${vid?`<video src="${esc(b.img)}" poster="${esc(b.img.replace(/\.(mp4|webm)/i,'.jpg'))}" muted playsinline preload="metadata" aria-label="${esc(b.title||'إعلان فيديو')}"></video>`:b.img?`<img src="${b.img}" alt="${esc(b.title||'إعلان')}" loading="${i?'lazy':'eager'}">`:''}${b.title||b.sub?`<div class="bnr-tx${b.img?' bov':''}"><b>${esc(b.title||'')}</b>${b.sub?`<small>${esc(b.sub)}</small>`:''}</div>`:''}`;
     const st=b.img?'':`style="--bc:${esc(b.color||'#0a7a59')}"`;return b.link?`<a class="bnr-s${b.img?'':' txt'}" ${st} href="${esc(b.link)}" ${/^https?:/.test(b.link)?'target="_blank" rel="noopener"':''}>${inner}</a>`:`<div class="bnr-s${b.img?'':' txt'}" ${st}>${inner}</div>`}).join('');
   $('bnrDots').innerHTML=BN.length>1?BN.map((_,i)=>`<i class="${i===bi?'on':''}"></i>`).join(''):'';bi=Math.min(bi,BN.length-1);go(bi,false)}
@@ -6235,6 +6237,65 @@ try{(function(){
       try{localStorage.setItem(KEY,i)}catch(_){}applyHue(i);mark();
       try{if(typeof buzz==='function')buzz()}catch(_){}setTimeout(close,180)});
   }
+})();}catch(_){}
+
+/* ===== v3.8: welcome on login + proactive notifications for everyone ===== */
+try{(function(){
+  const sty=document.createElement('style');sty.id='v38css';
+  sty.textContent=`
+  .wsh-ov{position:fixed;inset:0;z-index:200;background:rgba(8,30,22,.5);backdrop-filter:blur(3px);
+    display:none;align-items:center;justify-content:center;padding:20px}
+  .wsh-ov.on{display:flex}
+  .wsh{position:relative;width:100%;max-width:360px;background:var(--card,#fff);border-radius:24px;
+    padding:26px 22px 20px;text-align:center;box-shadow:0 30px 60px -20px rgba(0,0,0,.5);animation:wshIn .25s}
+  @keyframes wshIn{from{transform:scale(.9);opacity:0}to{transform:scale(1);opacity:1}}
+  html[data-theme="dark"] .wsh{background:#13241d}
+  .wsh-x{position:absolute;top:12px;left:14px;border:0;background:none;font-size:18px;color:var(--mut,#789);cursor:pointer}
+  .wsh-ic{font-size:46px;line-height:1;margin-bottom:8px}
+  .wsh h3{margin:0 0 6px;font-size:21px;font-weight:800;color:var(--ink,#14332A)}
+  html[data-theme="dark"] .wsh h3{color:#eaf7ef}
+  .wsh p{margin:0 0 16px;font-size:14px;line-height:1.7;color:var(--mut,#5E7A71)}
+  html[data-theme="dark"] .wsh p{color:#9fc3b4}
+  .wsh-notify{width:100%;border:0;border-radius:14px;background:linear-gradient(135deg,var(--acc2,#12b394),var(--acc,#0a7a59));
+    color:#fff;font-weight:800;font-size:14px;font-family:inherit;padding:13px;cursor:pointer;margin-bottom:10px;
+    box-shadow:0 8px 18px -8px var(--acc,#0a7a59)}
+  .wsh-ok{width:100%;border:1px solid var(--line,#e2efe8);border-radius:14px;background:none;color:var(--ink,#14332A);
+    font-weight:700;font-size:14px;font-family:inherit;padding:11px;cursor:pointer}
+  html[data-theme="dark"] .wsh-ok{color:#cfe8dd;border-color:rgba(255,255,255,.12)}`;
+  document.head.appendChild(sty);
+
+  const ov=document.createElement('div');ov.id='wSheetOv';ov.className='wsh-ov';
+  ov.innerHTML='<div class="wsh"><button class="wsh-x" aria-label="إغلاق">✕</button><div id="wshBody"></div></div>';
+  document.body.appendChild(ov);
+  const body=ov.querySelector('#wshBody');
+  const close=()=>ov.classList.remove('on');
+  ov.querySelector('.wsh-x').onclick=close;
+  ov.addEventListener('click',e=>{if(e.target===ov)close()});
+  const E=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+  const pOK=()=>('serviceWorker'in navigator)&&('PushManager'in window)&&('Notification'in window);
+  const pOn=()=>{try{return pOK()&&Notification.permission==='granted'&&localStorage.getItem('rw-push')==='1'}catch(_){return false}};
+  function sheet(html){body.innerHTML=html;ov.classList.add('on');
+    const nb=body.querySelector('#wshNotify');if(nb)nb.onclick=()=>{try{window.enablePush&&window.enablePush()}catch(_){}setTimeout(close,400)};
+    const ok=body.querySelector('#wshOk');if(ok)ok.onclick=close;}
+  const notifyBtn=()=>pOn()?'':'<button class="wsh-notify" id="wshNotify">🔔 فعّل الإشعارات — يوصلك كل جديد ومهم</button>';
+  function welcome(name){const n=(name||'').trim().split(/\s+/)[0];
+    sheet('<div class="wsh-ic">👋</div><h3>أهلاً'+(n?' '+E(n):' وسهلاً')+'</h3>'
+      +'<p>نوّرت «موظف الصحة» — حسابك متصل وبياناتك محفوظة على جهازك.</p>'
+      +notifyBtn()+'<button class="wsh-ok" id="wshOk">ابدأ</button>');}
+  // welcome on each login (account connect)
+  let prev=(typeof ACC!=='undefined')&&!!ACC;
+  if(typeof drawAcctBtn==='function'){const _d=drawAcctBtn;drawAcctBtn=function(){_d.apply(this,arguments);
+    try{const now=!!ACC;if(now&&!prev)welcome((ACC&&ACC.name)||'');prev=now;}catch(_){}};}
+  // proactive notify opt-in for everyone (incl. not logged in), 2nd open, once
+  try{const opens=(+localStorage.getItem('rw-opens')||0)+1;localStorage.setItem('rw-opens',String(opens));
+    const loggedIn=(typeof ACC!=='undefined')&&!!ACC;
+    if(opens>=2&&!pOn()&&pOK()&&!localStorage.getItem('rw-notify-asked')&&!loggedIn){
+      setTimeout(()=>{if(ov.classList.contains('on'))return;
+        try{localStorage.setItem('rw-notify-asked','1')}catch(_){}
+        sheet('<div class="wsh-ic">🔔</div><h3>فعّل الإشعارات</h3>'
+          +'<p>حتى يوصلك كل جديد ومهم — أخبار وتعاميم وتنبيهات صحية — على جهازك مباشرة. مجاني وبدون حساب.</p>'
+          +notifyBtn()+'<button class="wsh-ok" id="wshOk">لاحقاً</button>');},6500);}
+  }catch(_){}
 })();}catch(_){}
 
 }
