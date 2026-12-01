@@ -6016,6 +6016,61 @@ document.body.classList.add('v2');
   if(ACC)setTimeout(loadPts,900);
 })();
 
+/* ===== v3.4: smart profile — glance summary + grade/step in profile + completeness ===== */
+try{(function(){
+  const mf=document.getElementById('meForm');
+  if(!mf||document.getElementById('msCard'))return;
+  // styles
+  const sty=document.createElement('style');
+  sty.textContent=`
+  .me-sum{--c1:#2bb58a;--c2:#0a7a59}
+  .ms-gs{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:4px 0 12px}
+  .ms-gs label{display:block;font-size:12px;color:var(--mut,#667);margin-bottom:4px;font-weight:600}
+  .ms-gs select{width:100%;padding:11px 12px;border:1.5px solid var(--line,#e2efe8);border-radius:14px;background:var(--card,#fff);color:inherit;font:inherit;font-weight:700}
+  .ms-cards{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .msc{border:1px solid var(--line,#e8efe9);border-radius:16px;padding:12px 14px;background:var(--card,#fff);position:relative;overflow:hidden}
+  .msc::before{content:"";position:absolute;inset:0 auto 0 0;width:5px;background:var(--mc)}
+  .msc span{display:block;font-size:12.5px;color:var(--mut,#667);margin-bottom:5px}
+  .msc b{font-size:18px;font-weight:800;color:var(--mc)}`;
+  document.head.appendChild(sty);
+  // card
+  const wrap=document.createElement('section');
+  wrap.className='card me-sum';wrap.id='msCard';
+  wrap.innerHTML='<h2><span class="ic">📊</span>ملخصي الوظيفي</h2>'
+    +'<p class="hint">غيّر درجتك ومرحلتك من هنا — والراتب وكل المواعيد تتحدث تلقائياً.</p>'
+    +'<div class="ms-gs"><div><label for="msGrade">الدرجة</label><select id="msGrade"></select></div>'
+    +'<div><label for="msStep">المرحلة</label><select id="msStep"></select></div></div>'
+    +'<div class="ms-cards" id="msCards"></div>';
+  mf.parentNode.insertBefore(wrap,mf);
+  const gSel=document.getElementById('msGrade'),sSel=document.getElementById('msStep');
+  for(let g=1;g<=10;g++)gSel.insertAdjacentHTML('beforeend','<option value="'+g+'">الدرجة '+(GN[g]||g)+'</option>');
+  for(let s=1;s<=STEPS;s++)sSel.insertAdjacentHTML('beforeend','<option value="'+s+'">المرحلة '+s+'</option>');
+  function applyGS(){try{if(st.step>STEPS)st.step=STEPS;drawChips&&drawChips()}catch(_){}
+    try{save()}catch(_){}try{calc()}catch(_){}renderMe();
+    try{renderStrip()}catch(_){}try{renderPension()}catch(_){}}
+  gSel.addEventListener('change',()=>{st.grade=+gSel.value;applyGS()});
+  sSel.addEventListener('change',()=>{st.step=+sSel.value;applyGS()});
+  function leaveBal(){try{const T=today(),Y=T.getFullYear();
+    const used=X.lv.items.filter(i=>i.type==='اعتيادية'&&pd(i.from).getFullYear()===Y).reduce((a,i)=>a+(dd(pd(i.from),pd(i.to))+1),0);
+    const accr=Math.round((X.lv.year/12)*(T.getMonth()+1));
+    return Math.min(180,(+X.lv.acc||0)+accr-used)}catch(_){return null}}
+  function paint(){
+    try{gSel.value=st.grade;sSel.value=st.step}catch(_){}
+    const o=dues(),bal=leaveBal();let net=0;try{net=compute().net}catch(_){}
+    const allowTx=o.allow?(o.allow.left<=0?'مستحقة الآن 🎉':'بعد '+fmt(o.allow.left)+' يوم'):'أكمل التواريخ';
+    const promoTx=o.promo?(o.promo.left<=0?'مستحق الآن 🎉':(o.promo.left>60?ym(Math.ceil(o.promo.left/30.44)):o.promo.left+' يوم')):'أكمل التواريخ';
+    const cell=(t,v,c)=>'<div class="msc" style="--mc:'+c+'"><span>'+t+'</span><b>'+v+'</b></div>';
+    const el=document.getElementById('msCards');if(el)el.innerHTML=
+      cell('الصافي التقديري',fmt(net)+' د.ع','#0a7a59')
+      +cell('العلاوة القادمة',allowTx,'#2463c7')
+      +cell('الترفيع القادم',promoTx,'#c98a08')
+      +cell('رصيدي الاعتيادي',bal==null?'—':bal+' يوم','#c42e63');
+  }
+  const _rm=renderMe;renderMe=function(){_rm.apply(this,arguments);try{paint()}catch(_){}};
+  const _c=calc;calc=function(){_c.apply(this,arguments);try{if(document.getElementById('msCards'))paint()}catch(_){}};
+  paint();
+})();}catch(_){}
+
 }
 </script>
 </body>
