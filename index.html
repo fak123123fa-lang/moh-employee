@@ -6098,6 +6098,71 @@ try{(function(){
   document.head.appendChild(sty);
 })();}catch(_){}
 
+/* ===== v3.6: unified compact stat strip (replaces rating + points cards) ===== */
+try{(function(){
+  const sty=document.createElement('style');sty.id='v36css';
+  sty.textContent=`
+  #v2Rate,#v2Pts{display:none!important}
+  .v2-strip{display:flex;margin:2px 0 12px;border-radius:16px;overflow:hidden;background:var(--card,#fff);
+    border:1px solid var(--line,#E4EFEA);box-shadow:0 3px 14px -8px rgba(10,63,49,.2)}
+  html[data-theme="dark"] .v2-strip{background:#13241d;border-color:rgba(255,255,255,.08)}
+  .v2-strip .seg{position:relative;flex:1 1 0;min-width:0;display:flex;flex-direction:column;align-items:center;
+    justify-content:center;gap:2px;padding:8px 3px;background:none;border:0;border-inline-start:1px solid var(--line,#EEF4F1);
+    font-family:inherit;color:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
+  .v2-strip .seg:first-child{border-inline-start:0}
+  .v2-strip .seg .ic{font-size:14px;line-height:1}
+  .v2-strip .seg b{font-size:15px;font-weight:800;line-height:1;color:var(--ink,#14332A)}
+  html[data-theme="dark"] .v2-strip .seg b{color:#eaf7ef}
+  .v2-strip .seg small{font-size:9.5px;color:var(--mut,#5E7A71);line-height:1}
+  .v2-strip .seg.act{background:linear-gradient(150deg,#1A8A6C,#0E5B45)}
+  .v2-strip .seg.act b,.v2-strip .seg.act small,.v2-strip .seg.act .ic{color:#fff!important}
+  .v2-strip .seg.share{background:#E2A82B}
+  .v2-strip .seg.share b,.v2-strip .seg.share small,.v2-strip .seg.share .ic{color:#3a2a00!important}
+  .v2-strip .seg:active{filter:brightness(.95)}
+  .v2-strip .seg .dot{position:absolute;top:6px;inset-inline-end:10px;width:8px;height:8px;border-radius:50%;
+    background:#17c07a;border:2px solid var(--card,#fff)}
+  /* tighter hero */
+  .v2-net>#v2Slip,.v2-net>button{padding:8px 12px!important;font-size:12.5px!important}
+  .v2-net{gap:7px!important;padding:11px 12px!important}`;
+  document.head.appendChild(sty);
+
+  const nav=document.getElementById('nav');if(!nav)return;
+  const strip=document.createElement('section');strip.className='v2-strip';strip.id='v2Strip';
+  nav.parentNode.insertBefore(strip,nav);
+  const seg=(cls,ic,id,b,sm)=>'<button class="seg '+cls+'" data-act="'+id+'"><span class="ic">'+ic+'</span>'
+    +'<b'+(id==='users'?' id="vsUsers"':id==='rate'?' id="vsRate"':id==='pts'?' id="vsPts"':'')+'>'+b+'</b>'
+    +(sm?'<small>'+sm+'</small>':'')+'</button>';
+  const doRate=()=>{try{(window.openRC||function(){var t=document.getElementById('rateTab');t&&t.click()})()}catch(_){}};
+  const doSh=()=>{try{(window.v2Share||function(){})()}catch(_){}};
+  function build(){
+    const showPts=!!document.getElementById('ptN')&&!!ACC;
+    strip.innerHTML=seg('','👥','users','—','مستخدم')
+      +seg('','⭐','rate','—','تقييم')
+      +(showPts?seg('','🏆','pts','—','نقطة'):'')
+      +seg('act','★','doRate','قيّم','')
+      +seg('share','🔗','doShare','شارك','');
+    strip.querySelectorAll('[data-act]').forEach(el=>{const a=el.dataset.act;
+      el.onclick=()=>{if(a==='doShare')doSh();
+        else if(a==='pts'){const n=document.getElementById('ptN');try{toast('نقاطك: '+((n&&n.textContent)||0)+' — شارك التطبيق لتزيدها')}catch(_){}}
+        else doRate();}});
+  }
+  function update(){
+    const showPts=!!document.getElementById('ptN')&&!!ACC,hasPts=!!strip.querySelector('[data-act="pts"]');
+    if(hasPts!==showPts||!document.getElementById('vsUsers'))build();
+    try{if(typeof RT!=='undefined'&&RT){const tot=RT.count||0;
+      const u=document.getElementById('vsUsers');if(u)u.textContent=RT.users?fmt(RT.users):'—';
+      const r=document.getElementById('vsRate');if(r)r.textContent=tot?(+RT.avg).toFixed(1):'جديد';}}catch(_){}
+    try{const pn=document.getElementById('ptN'),vp=document.getElementById('vsPts');
+      if(pn&&vp){vp.textContent=pn.textContent||'0';
+        const on=(document.getElementById('ptBadge')||{}).classList&&document.getElementById('ptBadge').classList.contains('on');
+        const s=vp.closest('.seg');let dot=s.querySelector('.dot');
+        if(on&&!dot){dot=document.createElement('i');dot.className='dot';s.appendChild(dot)}else if(!on&&dot)dot.remove()}}catch(_){}
+  }
+  build();update();
+  if(typeof drawRatings==='function'){const _d=drawRatings;drawRatings=function(){_d.apply(this,arguments);try{update()}catch(_){}}}
+  setInterval(update,1500);
+})();}catch(_){}
+
 }
 </script>
 </body>
