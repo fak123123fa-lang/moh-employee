@@ -6071,6 +6071,33 @@ try{(function(){
   paint();
 })();}catch(_){}
 
+/* ===== v3.5: compact rating card + strip-style share & salary-details buttons ===== */
+try{(function(){
+  const sty=document.createElement('style');sty.id='v35css';
+  sty.textContent=`
+  /* hero salary-details → full-width strip under the net */
+  .v2-net{flex-direction:column!important;align-items:stretch!important;gap:9px!important}
+  .v2-net .l{width:100%}
+  .v2-net #v2Slip,.v2-net>button{width:100%!important;justify-content:center!important;text-align:center!important;
+    border-radius:12px!important;padding:10px 12px!important;font-size:13px!important}
+  /* rating/users card → compact + strip buttons */
+  .v2-rate{padding:9px 12px!important;gap:8px!important;border-radius:18px!important;flex-wrap:wrap!important}
+  .v2-rate .vr-l{flex:1 1 100%!important;gap:12px!important}
+  .v2-rate .vr-box b{font-size:17px!important}
+  .v2-rate .vr-box small{font-size:10px!important}
+  .v2-rate .vr-box .vr-st{font-size:11px!important}
+  .v2-rate .vr-sep{align-self:center!important;height:30px!important}
+  .v2-rate .vr-btns{flex-direction:row!important;width:100%!important;gap:8px!important;order:3!important}
+  .v2-rate .vr-btns button{flex:1 1 0!important;justify-content:center!important;padding:9px 0!important;
+    border-radius:12px!important;font-size:12.5px!important;box-shadow:none!important;white-space:nowrap}
+  /* share segment: outlined green so it reads apart from قيّم, still coherent */
+  .v2-rate .vr-btns #vrShare{background:rgba(14,91,69,.08)!important;color:#0E5B45!important;
+    border:1.4px solid rgba(14,91,69,.35)!important}
+  html[data-theme="dark"] .v2-rate .vr-btns #vrShare{background:rgba(255,255,255,.06)!important;
+    color:#8fe3b7!important;border-color:rgba(143,227,183,.4)!important}`;
+  document.head.appendChild(sty);
+})();}catch(_){}
+
 }
 </script>
 </body>
