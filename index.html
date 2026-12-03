@@ -6329,19 +6329,45 @@ try{(function(){
   // icon grid for document types
   const ICON={appoint:['📜','#eef3ff'],start:['🟢','#eafaf0'],allow:['💵','#eafaf0'],promo:['📈','#fff3e0'],
     thx:['🏅','#fff7e0'],cert:['🎓','#eef0ff'],lic:['🩺','#e9f6f2'],union:['🏛️','#f0eefb'],id:['🪪','#e9f3fb'],other:['📄','#f1f3f2']};
+  const sty2=document.createElement('style');sty2.textContent=`
+  .vlt-sel{display:flex;align-items:center;gap:11px;background:var(--mint,#eaf5ee);border:1px solid var(--line,#e8efe9);
+    border-radius:16px;padding:10px 12px;margin:2px 0 14px}
+  html[data-theme="dark"] .vlt-sel{background:rgba(255,255,255,.05)}
+  .vlt-sel .ic{width:42px;height:42px;border-radius:13px;display:grid;place-items:center;font-size:21px;background:var(--tint,#fff);flex:none}
+  .vlt-sel .tx{flex:1;min-width:0;display:flex;flex-direction:column;gap:1px}
+  .vlt-sel .tx small{font-size:10px;color:var(--mut,#5E7A71)}
+  .vlt-sel .tx b{font-size:14.5px;font-weight:800;color:var(--ink,#14332A)}
+  html[data-theme="dark"] .vlt-sel .tx b{color:#eaf7ef}
+  .vlt-sel .chg{border:1.3px solid var(--acc,#0a7a59);background:none;color:var(--acc,#0a7a59);border-radius:999px;
+    padding:7px 14px;font-weight:800;font-size:12px;font-family:inherit;cursor:pointer;flex:none}
+  .vlt-grid[hidden],.vlt-sel[hidden],.vlt-lead[hidden]{display:none!important}`;
+  document.head.appendChild(sty2);
   const lead=document.createElement('div');lead.className='vlt-lead';lead.textContent='شنو تحب تضيف للإضبارة؟ اختر نوع الوثيقة:';
   const grid=document.createElement('div');grid.className='vlt-grid';grid.id='vltGrid';
+  const selBar=document.createElement('div');selBar.className='vlt-sel';selBar.id='vltSel';selBar.hidden=true;
+  selBar.innerHTML='<span class="ic"></span><div class="tx"><small>نوع الوثيقة المختار</small><b></b></div><button type="button" class="chg">تغيير</button>';
+  function toGrid(){selBar.hidden=true;lead.hidden=false;grid.hidden=false;}
+  function toForm(o,m){
+    sel.value=o.value;sel.dispatchEvent(new Event('change',{bubbles:true}));
+    const tl=document.getElementById('vlTitle');
+    if(tl&&(!tl.value.trim()||tl.dataset.auto==='1')){tl.value=o.textContent;tl.dataset.auto='1';}
+    const ic=selBar.querySelector('.ic');ic.textContent=m[0];ic.style.setProperty('--tint',m[1]);
+    selBar.querySelector('b').textContent=o.textContent;
+    lead.hidden=true;grid.hidden=true;selBar.hidden=false;
+    grid.querySelectorAll('.vlt-t').forEach(x=>x.classList.toggle('on',x.dataset.k===o.value));
+    try{tl&&tl.focus({preventScroll:true})}catch(_){}
+  }
+  selBar.querySelector('.chg').onclick=toGrid;
   Array.from(sel.options).forEach(o=>{const m=ICON[o.value]||['📄','#f1f3f2'];
     const t=document.createElement('button');t.type='button';t.className='vlt-t';t.dataset.k=o.value;
     t.innerHTML='<span class="ic" style="--tint:'+m[1]+'">'+m[0]+'</span><small>'+o.textContent+'</small>';
-    t.onclick=()=>{sel.value=o.value;sel.dispatchEvent(new Event('change',{bubbles:true}));
-      grid.querySelectorAll('.vlt-t').forEach(x=>x.classList.toggle('on',x===t));
-      try{document.getElementById('vlTitle').focus({preventScroll:false})}catch(_){}};
+    t.onclick=()=>toForm(o,m);
     grid.appendChild(t);});
   const fg=tb.querySelector('.fg');
   const selRow=sel.closest('div');if(selRow&&fg&&selRow.parentElement===fg)selRow.style.display='none';
-  if(fg){fg.parentNode.insertBefore(lead,fg);fg.parentNode.insertBefore(grid,fg);}
-  const first=grid.querySelector('.vlt-t');if(first)first.classList.add('on');
+  if(fg){fg.parentNode.insertBefore(lead,fg);fg.parentNode.insertBefore(selBar,fg);fg.parentNode.insertBefore(grid,fg);}
+  const tl0=document.getElementById('vlTitle');if(tl0)tl0.addEventListener('input',function(){this.dataset.auto=''});
+  const addBtn=document.getElementById('vlAdd');if(addBtn)addBtn.addEventListener('click',()=>setTimeout(toGrid,700));
 })();}catch(_){}
 
 /* ===== v4.1: prominent Telegram channel button in hero ===== */
