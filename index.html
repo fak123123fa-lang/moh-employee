@@ -6503,6 +6503,69 @@ try{(function(){
   hook();setTimeout(hook,600);setTimeout(hook,1900);
 })();}catch(_){}
 
+/* ===== v4.5: notifications bell + panel (likes on your comments) ===== */
+try{(function(){
+  const row=document.querySelector('.v2-hero .hbtns')||document.getElementById('v2Btns');
+  if(!row||document.getElementById('ntfBtn'))return;
+  const sty=document.createElement('style');sty.id='v45css';
+  sty.textContent=`
+  .ntf-wrap{position:relative;display:inline-flex}
+  .ntf-wrap .bdg{position:absolute;top:-3px;inset-inline-start:-3px;min-width:17px;height:17px;border-radius:9px;background:#e0355a;
+    color:#fff;font-size:10px;font-weight:800;display:flex;align-items:center;justify-content:center;padding:0 4px;
+    border:2px solid rgba(255,255,255,.35);box-shadow:0 2px 6px rgba(224,53,90,.6);animation:ntfPop .3s}
+  .ntf-wrap .bdg[hidden]{display:none}
+  @keyframes ntfPop{from{transform:scale(0)}to{transform:scale(1)}}
+  .ntf-ov{position:fixed;inset:0;z-index:210;background:rgba(8,30,22,.5);backdrop-filter:blur(3px);display:none}
+  .ntf-ov.on{display:block}
+  .ntf-sheet{position:absolute;top:0;right:0;width:min(400px,93vw);height:100%;background:var(--bg,#f4f8f6);
+    box-shadow:-12px 0 44px -16px rgba(0,0,0,.45);display:flex;flex-direction:column;direction:rtl;animation:ntfIn .22s ease-out}
+  @keyframes ntfIn{from{transform:translateX(100%)}to{transform:none}}
+  .ntf-hd{display:flex;align-items:center;justify-content:space-between;padding:16px 18px;background:var(--card,#fff);border-bottom:1px solid var(--line,#e2efe8)}
+  html[data-theme="dark"] .ntf-hd{background:#13241d}
+  .ntf-hd b{font-size:17px;font-weight:800;color:var(--ink,#14332A)}
+  html[data-theme="dark"] .ntf-hd b{color:#eaf7ef}
+  .ntf-hd button{border:0;background:none;font-size:20px;color:var(--mut,#789);cursor:pointer}
+  .ntf-list{flex:1;overflow-y:auto;padding:12px;display:flex;flex-direction:column;align-items:stretch;gap:8px}
+  .ntf-i{display:block!important;width:100%!important;box-sizing:border-box!important;background:var(--card,#fff);border:1px solid var(--line,#e8efe9);
+    border-radius:14px;padding:12px 14px}
+  html[data-theme="dark"] .ntf-i{background:#13241d}
+  .ntf-i.new{border-inline-start:4px solid #e0355a;background:#fdf2f5}
+  html[data-theme="dark"] .ntf-i.new{background:rgba(224,53,90,.1)}
+  .ntf-i p{margin:0 0 4px!important;font-size:13.5px!important;line-height:1.7!important;color:var(--ink,#243)!important;font-weight:600!important;white-space:normal!important}
+  html[data-theme="dark"] .ntf-i p{color:#dcebe3!important}
+  .ntf-i time{font-size:11px!important;color:var(--mut,#5E7A71)!important}
+  .ntf-empty{text-align:center;color:var(--mut,#789);padding:50px 20px;font-size:14px}`;
+  document.head.appendChild(sty);
+
+  const wrap=document.createElement('span');wrap.className='ntf-wrap';
+  const btn=document.createElement('button');btn.className='ib';btn.id='ntfBtn';btn.type='button';btn.setAttribute('aria-label','الإشعارات');
+  btn.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9a6 6 0 0 1 12 0c0 5 2 6 2 6H4s2-1 2-6"/><path d="M10 19a2 2 0 0 0 4 0"/></svg>';
+  const bdg=document.createElement('span');bdg.className='bdg';bdg.hidden=true;
+  wrap.appendChild(btn);wrap.appendChild(bdg);
+  const tg=document.getElementById('tgBtn');
+  if(tg&&tg.nextSibling)row.insertBefore(wrap,tg.nextSibling);else row.insertBefore(wrap,row.firstChild);
+
+  const ov=document.createElement('div');ov.className='ntf-ov';ov.id='ntfOv';
+  ov.innerHTML='<div class="ntf-sheet"><div class="ntf-hd"><b>🔔 الإشعارات</b><button id="ntfX" aria-label="إغلاق">✕</button></div><div class="ntf-list" id="ntfList"></div></div>';
+  document.body.appendChild(ov);
+  const listEl=ov.querySelector('#ntfList');
+  let NT={unseen:0,items:[]},open=false;
+  const ICN={like:'❤️'};
+  function badge(){const n=NT.unseen||0;bdg.textContent=n>99?'99+':String(n);bdg.hidden=n<=0;}
+  function render(){const it=NT.items||[];
+    listEl.innerHTML=it.length?it.map(x=>'<div class="ntf-i '+(x.seen?'':'new')+'"><span class="ic">'+(ICN[x.kind]||'🔔')+'</span><div><p>'+esc(x.body)+'</p><time>'+ago(x.at)+'</time></div></div>').join('')
+      :'<div class="ntf-empty">ماكو إشعارات بعد 🌿<br>لمّا أحد يعجب بتعليقك راح يوصلك إشعار هنا.</div>';}
+  async function load(){try{const d=await rpc('rw_get_notifs',{p_device:DEV});if(d&&d.items){NT=d;badge();if(open)render();}}catch(_){}}
+  function close(){open=false;ov.classList.remove('on');}
+  async function openP(){open=true;render();ov.classList.add('on');
+    if(NT.unseen>0){try{await rpc('rw_notifs_seen',{p_device:DEV})}catch(_){}NT.unseen=0;badge();(NT.items||[]).forEach(x=>x.seen=true);render();}}
+  btn.onclick=openP;
+  ov.querySelector('#ntfX').onclick=close;
+  ov.addEventListener('click',e=>{if(e.target===ov)close()});
+  load();setInterval(load,30000);
+  document.addEventListener('visibilitychange',()=>{if(!document.hidden)load()});
+})();}catch(_){}
+
 }
 </script>
 </body>
