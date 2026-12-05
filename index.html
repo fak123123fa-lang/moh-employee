@@ -6394,6 +6394,115 @@ try{(function(){
   row.insertBefore(tg,row.firstChild);
 })();}catch(_){}
 
+/* ===== v4.3: interactive comments — likes (everyone), replies (author+admin), admin delete, show all ===== */
+try{(function(){
+  const sty=document.createElement('style');sty.id='v43css';
+  sty.textContent=`
+  .rlist{max-height:62vh!important;overflow-y:auto!important}
+  .rv.rvi{position:relative}
+  .rvi-replies{margin-top:8px;display:flex;flex-direction:column;gap:6px}
+  .rvi-rep{background:var(--bg2,#f5faf7);border-radius:12px;padding:7px 11px;font-size:12.5px;line-height:1.6;border-inline-start:3px solid var(--line,#e2efe8);color:var(--ink,#243)}
+  html[data-theme="dark"] .rvi-rep{background:rgba(255,255,255,.05);color:#dcebe3}
+  .rvi-rep.adm{border-inline-start-color:var(--acc,#0a7a59);background:var(--mint,#eaf5ee)}
+  html[data-theme="dark"] .rvi-rep.adm{background:rgba(16,145,90,.14)}
+  .rvi-rep b{display:block;font-size:11px;margin-bottom:2px;color:var(--acc,#0a7a59);font-weight:800}
+  .rvi-rep .x{float:left;border:0;background:none;color:#c0392b;cursor:pointer;font-weight:800;font-size:15px;line-height:1}
+  .rvi-act{display:flex;gap:7px;margin-top:9px;align-items:center;flex-wrap:wrap}
+  .rvi-act button{border:1px solid var(--line,#e2efe8);background:var(--card,#fff);border-radius:999px;padding:5px 12px;
+    font:inherit;font-size:12px;font-weight:700;color:var(--mut,#5E7A71);cursor:pointer;display:inline-flex;align-items:center;gap:4px;transition:transform .1s}
+  html[data-theme="dark"] .rvi-act button{background:#13241d}
+  .rvi-act button:active{transform:scale(.93)}
+  .rvi-like.on{color:#e0355a;border-color:#f3b6c4;background:#fdeef2}
+  html[data-theme="dark"] .rvi-like.on{background:rgba(224,53,90,.18);border-color:rgba(224,53,90,.5)}
+  .rvi-del{color:#c0392b!important;border-color:#eec3bc!important}
+  .rvi-box{margin-top:8px;display:flex;gap:6px}
+  .rvi-box[hidden]{display:none}
+  .rvi-box input{flex:1;min-width:0;border:1.4px solid var(--line,#e2efe8);border-radius:12px;padding:8px 11px;font:inherit;font-size:13px;background:var(--card,#fff);color:inherit}
+  .rvi-box button{border:0;background:var(--acc,#0a7a59);color:#fff;border-radius:12px;padding:8px 15px;font:inherit;font-weight:800;cursor:pointer;flex:none}`;
+  document.head.appendChild(sty);
+
+  const getLiked=()=>{try{return JSON.parse(localStorage.getItem('rw-liked')||'[]')}catch(_){return[]}};
+  const myId=()=>{try{return (JSON.parse(localStorage.getItem('rw-last')||'null')||{}).id}catch(_){return null}};
+  function renderIC(){
+    const box=document.getElementById('rList');if(!box)return;
+    const L=(typeof RT!=='undefined'&&RT&&RT.latest)||[];
+    const liked=getLiked(),mine=myId(),adm=!!(typeof ADM!=='undefined'&&ADM);
+    if(!L.length){box.innerHTML='<p class="hint" style="padding:14px 6px">لا توجد تعليقات بعد — كن أول من يعلّق ⭐</p>';return;}
+    box.innerHTML=L.map(r=>{
+      const isMine=mine&&String(r.id)===String(mine),isLiked=liked.indexOf(r.id)>=0,canReply=isMine||adm;
+      const reps=(r.replies||[]).map(p=>'<div class="rvi-rep '+(p.admin?'adm':'')+'"><b>'+(p.admin?'🛡️ الإدارة':esc(p.by||'صاحب التعليق'))+'</b>'+esc(p.body)+(adm?'<button class="x" data-delrep="'+p.id+'" aria-label="حذف الرد">×</button>':'')+'</div>').join('');
+      return '<article class="rv rvi" data-id="'+r.id+'">'
+        +'<header><b>'+esc(r.name||'مستخدم')+'</b>'+starsH(r.stars)+'<time>'+ago(r.updated_at)+'</time></header>'
+        +'<p>'+esc(r.comment)+'</p>'
+        +'<div class="rvi-replies">'+reps+'</div>'
+        +'<div class="rvi-act">'
+          +'<button class="rvi-like '+(isLiked?'on':'')+'" data-like="'+r.id+'">❤ <span>'+fmt(r.likes||0)+'</span></button>'
+          +(canReply?'<button class="rvi-reply" data-reply="'+r.id+'">💬 رد</button>':'')
+          +(adm?'<button class="rvi-del" data-del="'+r.id+'">🗑 حذف</button>':'')
+        +'</div>'
+        +'<div class="rvi-box" id="rbox-'+r.id+'" hidden><input maxlength="500" placeholder="اكتب ردك..."><button data-send="'+r.id+'">إرسال</button></div>'
+      +'</article>';
+    }).join('');
+  }
+  const box0=document.getElementById('rList');
+  if(box0&&!box0.dataset.ic){box0.dataset.ic='1';
+    box0.addEventListener('click',async e=>{
+      const lk=e.target.closest('[data-like]');
+      if(lk){const id=+lk.dataset.like;let arr=getLiked();const on=arr.indexOf(id)<0;
+        try{const c=await rpc('rw_rating_like',{p_rating_id:id,p_device:DEV,p_on:on});
+          if(on)arr.push(id);else arr=arr.filter(x=>x!==id);localStorage.setItem('rw-liked',JSON.stringify(arr));
+          lk.classList.toggle('on',on);const sp=lk.querySelector('span');if(sp)sp.textContent=fmt(c);try{buzz()}catch(_){}}catch(_){toast('ما گدرت الآن — جرّب بعدين')}return;}
+      const rp=e.target.closest('[data-reply]');
+      if(rp){const b=document.getElementById('rbox-'+rp.dataset.reply);if(b){b.hidden=!b.hidden;if(!b.hidden){const i=b.querySelector('input');i&&i.focus()}}return;}
+      const sd=e.target.closest('[data-send]');
+      if(sd){const id=+sd.dataset.send,b=document.getElementById('rbox-'+id),inp=b.querySelector('input'),v=(inp.value||'').trim();if(!v){inp.focus();return;}
+        sd.disabled=true;try{await rpc('rw_reply_rating',{p_rating_id:id,p_device:DEV,p_body:v,p_name:(myName&&myName())||null,p_pin:(typeof ADM!=='undefined'&&ADM)||null});inp.value='';toast('تم إرسال ردك ✓');loadRatings();}
+        catch(err){const m=(err&&err.message)||'';toast(m.indexOf('NOT_ALLOWED')>=0?'الرد متاح لصاحب التعليق والإدارة فقط':'ما گدرت أرسل الرد')}sd.disabled=false;return;}
+      const dl=e.target.closest('[data-del]');
+      if(dl){if(!dl.dataset.c){dl.dataset.c='1';dl.textContent='تأكيد';return;}
+        try{await rpc('rw_admin_del_rating',{p_pin:ADM,p_id:+dl.dataset.del});toast('تم حذف التعليق');loadRatings();}catch(_){toast('ما گدرت أحذف')}return;}
+      const dr=e.target.closest('[data-delrep]');
+      if(dr){try{await rpc('rw_admin_del_reply',{p_pin:ADM,p_id:+dr.dataset.delrep});toast('تم حذف الرد');loadRatings();}catch(_){toast('ما گدرت أحذف')}return;}
+    });}
+  try{rvAuto=function(){};}catch(_){}
+  try{if(typeof rvT!=='undefined')cancelAnimationFrame(rvT);}catch(_){}
+  if(typeof drawRatings==='function'){const _d=drawRatings;drawRatings=function(){_d.apply(this,arguments);try{renderIC()}catch(_){}};}
+  try{renderIC()}catch(_){}
+})();}catch(_){}
+
+/* ===== v4.4: interactive & distinctive primary tiles ===== */
+try{(function(){
+  const sty=document.createElement('style');sty.id='v44css';
+  sty.textContent=`
+  .v2-main button{position:relative;overflow:hidden!important;
+    transition:transform .14s cubic-bezier(.34,1.56,.64,1),box-shadow .2s!important}
+  .v2-main button:active{transform:scale(.955) translateY(1px)!important;box-shadow:0 2px 8px -4px rgba(10,63,49,.28)!important}
+  .v2-main button .ic{transition:transform .14s}
+  .v2-main button:active .ic{transform:scale(.9) rotate(-3deg)}
+  .v2-main button::after{content:"‹";position:absolute;inset-inline-end:12px;top:13px;font-size:18px;font-weight:800;
+    color:var(--acc,#0a7a59);opacity:.4;transition:transform .2s,opacity .2s}
+  .v2-main button[data-v="salary"]::after{color:var(--y,#E2A82B);opacity:.7}
+  .v2-main button:active::after{transform:translateX(-4px);opacity:.95}
+  @keyframes v2mIn{from{opacity:0;transform:translateY(9px)}to{opacity:1;transform:none}}
+  .v2-main button{animation:v2mIn .34s both}
+  .v2-main button:nth-child(2){animation-delay:.05s}
+  .v2-main button:nth-child(3){animation-delay:.1s}
+  .v2-main button:nth-child(4){animation-delay:.15s}
+  .v2-main button:nth-child(5){animation-delay:.2s}
+  .v2-rip{position:absolute;border-radius:50%;background:rgba(10,122,89,.18);transform:scale(0);
+    animation:v2rip .55s ease-out;pointer-events:none;z-index:0}
+  .v2-main button[data-v="salary"] .v2-rip{background:rgba(226,168,43,.25)}
+  @keyframes v2rip{to{transform:scale(2.5);opacity:0}}
+  @media (prefers-reduced-motion:reduce){.v2-main button{animation:none}.v2-rip{display:none}}`;
+  document.head.appendChild(sty);
+  function hook(){const main=document.querySelector('.v2-main');if(!main||main.dataset.rip)return;main.dataset.rip='1';
+    main.addEventListener('pointerdown',e=>{const btn=e.target.closest('button');if(!btn)return;
+      try{const r=btn.getBoundingClientRect(),sz=Math.max(r.width,r.height),rip=document.createElement('span');
+        rip.className='v2-rip';rip.style.cssText='width:'+sz+'px;height:'+sz+'px;left:'+(e.clientX-r.left-sz/2)+'px;top:'+(e.clientY-r.top-sz/2)+'px';
+        btn.appendChild(rip);setTimeout(()=>rip.remove(),560);}catch(_){}} ,{passive:true});}
+  hook();setTimeout(hook,600);setTimeout(hook,1900);
+})();}catch(_){}
+
 }
 </script>
 </body>
