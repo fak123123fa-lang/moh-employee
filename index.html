@@ -6534,7 +6534,8 @@ try{(function(){
   .ntf-i p{margin:0 0 4px!important;font-size:13.5px!important;line-height:1.7!important;color:var(--ink,#243)!important;font-weight:600!important;white-space:normal!important}
   html[data-theme="dark"] .ntf-i p{color:#dcebe3!important}
   .ntf-i time{font-size:11px!important;color:var(--mut,#5E7A71)!important}
-  .ntf-empty{text-align:center;color:var(--mut,#789);padding:50px 20px;font-size:14px}`;
+  .ntf-empty{text-align:center;color:var(--mut,#789);padding:50px 20px;font-size:14px}
+  .v2-hero .hbtns{flex-wrap:wrap!important;row-gap:5px!important;max-width:100%}`;
   document.head.appendChild(sty);
 
   const wrap=document.createElement('span');wrap.className='ntf-wrap';
@@ -6542,8 +6543,7 @@ try{(function(){
   btn.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9a6 6 0 0 1 12 0c0 5 2 6 2 6H4s2-1 2-6"/><path d="M10 19a2 2 0 0 0 4 0"/></svg>';
   const bdg=document.createElement('span');bdg.className='bdg';bdg.hidden=true;
   wrap.appendChild(btn);wrap.appendChild(bdg);
-  const tg=document.getElementById('tgBtn');
-  if(tg&&tg.nextSibling)row.insertBefore(wrap,tg.nextSibling);else row.insertBefore(wrap,row.firstChild);
+  row.insertBefore(wrap,row.firstChild);
 
   const ov=document.createElement('div');ov.className='ntf-ov';ov.id='ntfOv';
   ov.innerHTML='<div class="ntf-sheet"><div class="ntf-hd"><b>🔔 الإشعارات</b><button id="ntfX" aria-label="إغلاق">✕</button></div><div class="ntf-list" id="ntfList"></div></div>';
