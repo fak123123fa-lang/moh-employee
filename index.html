@@ -6535,7 +6535,10 @@ try{(function(){
   html[data-theme="dark"] .ntf-i p{color:#dcebe3!important}
   .ntf-i time{font-size:11px!important;color:var(--mut,#5E7A71)!important}
   .ntf-empty{text-align:center;color:var(--mut,#789);padding:50px 20px;font-size:14px}
-  .v2-hero .hbtns{flex-wrap:wrap!important;row-gap:5px!important;max-width:100%}`;
+  .v2-hero .hbtns{flex-wrap:wrap!important;row-gap:6px!important;column-gap:5px!important;justify-content:flex-start!important;align-items:center!important;max-width:100%}
+  .v2-hero .hbtns .ntf-wrap{order:-1}
+  .v2-hero .hbtns .ntf-wrap .ib{background:rgba(255,255,255,.16)!important;border:1px solid rgba(255,255,255,.14)}
+  html[data-theme="dark"] .v2-hero .hbtns .ntf-wrap .ib{background:rgba(255,255,255,.1)!important}`;
   document.head.appendChild(sty);
 
   const wrap=document.createElement('span');wrap.className='ntf-wrap';
