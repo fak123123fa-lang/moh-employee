@@ -1966,7 +1966,7 @@ body.v2.dark .v2-hero .hbtns #theme{background:linear-gradient(160deg,#F7C948,#E
     <button data-v="x-qc" data-qc="1" style="--c1:#a78bfa;--c2:#6d28d9"><span class="ic"><svg viewBox="0 0 24 24"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></svg></span>العلاوة</button>
     <button data-v="x-loan" data-t="loanTool" data-tv="tools" style="--c1:#f5bf47;--c2:#c98a08"><span class="ic"><svg><use href="#i-card"/></svg></span>السلفة</button>
     <button data-v="x-shift" data-t="shiftTool" data-tv="tools" style="--c1:#9b8cf2;--c2:#5b45c9"><span class="ic"><svg><use href="#i-moon"/></svg></span>الخفارات</button>
-    <button data-v="pension" style="--c1:#9aa8c2;--c2:#4a5a7a"><span class="ic"><svg><use href="#i-ret"/></svg></span>نهاية الخدمة</button>
+    <button data-v="pension" id="eosTile" style="--c1:#9aa8c2;--c2:#4a5a7a"><span class="ic"><svg><use href="#i-ret"/></svg></span>نهاية الخدمة</button>
     <button data-v="x-lead" id="leadTile" style="--c1:#f5bf47;--c2:#c98a08"><span class="ic"><svg viewBox="0 0 24 24"><path d="M8 21h8M12 17v4M7 4h10v4a5 5 0 0 1-10 0z"/><path d="M7 5H4v2a3 3 0 0 0 3 3M17 5h3v2a3 3 0 0 1-3 3"/></svg></span>المتصدرون</button>
     <button data-v="x-id" data-t="idTool" data-tv="me" data-lk="id" style="--c1:#2bb58a;--c2:#0a7a59"><span class="ic"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="11" r="2.2"/><path d="M5.8 16.5c.6-1.7 1.8-2.5 3.2-2.5s2.6.8 3.2 2.5M14 10h4M14 13h3"/></svg></span>هويتي</button>
     <button data-v="x-blood" data-t="bloodTool" data-tv="me" data-lk="blood" style="--c1:#ef5b6a;--c2:#b4232f"><span class="ic"><svg viewBox="0 0 24 24"><path d="M12 3c3 4 6 7 6 11a6 6 0 0 1-12 0c0-4 3-7 6-11z"/><path d="M9.5 14.5a2.5 2.5 0 0 0 2.5 2.5"/></svg></span>قطرة حياة</button>
@@ -5918,7 +5918,7 @@ document.body.classList.add('v2');
 
 /* ===== v3.1 3D emoji icons ===== */
 (function(){
-  const EM={salary:'💵',me:'📅',leave:'🏖️',profile:'👤',pension:'🧓',forms:'📝',guide:'📖',news:'📰','x-qc':'📈','x-id':'🪪',health:'❤️',family:'👨‍👩‍👧',protect:'🛡️',donate:'🤲','x-blood':'🩸','x-thx':'🌹','x-swap':'🔄','x-cme':'🎓','x-tk':'💡'};
+  const EM={salary:'💵',me:'📅',leave:'🏖️',profile:'👤',pension:'🧓',forms:'📝',guide:'📖',news:'📰','x-qc':'📈','x-id':'🪪',health:'❤️',family:'👨‍👩‍👧',protect:'🛡️',donate:'🤲','x-blood':'🩸','x-thx':'🌹','x-swap':'🔄','x-cme':'🎓','x-tk':'💡','x-loan':'💳','x-shift':'🌙','x-lead':'🏆'};
   const XM={'me:vaultTool':'🗂️','me:salTool':'📒','leave:momTool':'🤱','news:oppCard':'🎓','guide:fsTool':'🧭'};
   function emo(ic,ch){if(!ic||ic.dataset.emo)return;ic.dataset.emo=1;ic.classList.add('v2-emo');ic.insertAdjacentHTML('beforeend','<span class="v2-g">'+ch+'</span>')}
   function run(){const nav=$('nav');if(nav)nav.querySelectorAll('button[data-v]').forEach(b=>{const e=EM[b.dataset.v];if(e)emo(b.querySelector('.ic'),e);if(b.classList.contains('v2-main')||b.closest('.v2-main'))b.classList.add('v2-has-emo')});
@@ -6620,6 +6620,12 @@ try{(function(){
   tile.addEventListener('click',e=>{e.stopImmediatePropagation();e.preventDefault();openLB();},true);
   ov.querySelector('#lbX').onclick=close;
   ov.addEventListener('click',e=>{if(e.target===ov)close()});
+})();}catch(_){}
+
+/* ===== v4.7: distinct emoji for نهاية الخدمة (vs المتقاعدين) ===== */
+try{(function(){
+  function fix(){const t=document.getElementById('eosTile');if(!t)return;const g=t.querySelector('.ic .v2-g');if(g&&g.textContent!=='🎖️')g.textContent='🎖️';}
+  fix();[400,800,1400,2200,3200].forEach(ms=>setTimeout(fix,ms));
 })();}catch(_){}
 
 }
