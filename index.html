@@ -1964,6 +1964,10 @@ body.v2.dark .v2-hero .hbtns #theme{background:linear-gradient(160deg,#F7C948,#E
     <button data-v="news" style="--c1:#f27aa0;--c2:#c42e63"><span class="ic"><svg><use href="#i-bell"/></svg></span>الأخبار<i class="ndot" id="ndot"></i></button>
     <button data-v="pension" style="--c1:#9aa8c2;--c2:#4a5a7a"><span class="ic"><svg><use href="#i-ret"/></svg></span>المتقاعدين</button>
     <button data-v="x-qc" data-qc="1" style="--c1:#a78bfa;--c2:#6d28d9"><span class="ic"><svg viewBox="0 0 24 24"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></svg></span>العلاوة</button>
+    <button data-v="x-loan" data-t="loanTool" data-tv="tools" style="--c1:#f5bf47;--c2:#c98a08"><span class="ic"><svg><use href="#i-card"/></svg></span>السلفة</button>
+    <button data-v="x-shift" data-t="shiftTool" data-tv="tools" style="--c1:#9b8cf2;--c2:#5b45c9"><span class="ic"><svg><use href="#i-moon"/></svg></span>الخفارات</button>
+    <button data-v="pension" style="--c1:#9aa8c2;--c2:#4a5a7a"><span class="ic"><svg><use href="#i-ret"/></svg></span>نهاية الخدمة</button>
+    <button data-v="x-lead" id="leadTile" style="--c1:#f5bf47;--c2:#c98a08"><span class="ic"><svg viewBox="0 0 24 24"><path d="M8 21h8M12 17v4M7 4h10v4a5 5 0 0 1-10 0z"/><path d="M7 5H4v2a3 3 0 0 0 3 3M17 5h3v2a3 3 0 0 1-3 3"/></svg></span>المتصدرون</button>
     <button data-v="x-id" data-t="idTool" data-tv="me" data-lk="id" style="--c1:#2bb58a;--c2:#0a7a59"><span class="ic"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="11" r="2.2"/><path d="M5.8 16.5c.6-1.7 1.8-2.5 3.2-2.5s2.6.8 3.2 2.5M14 10h4M14 13h3"/></svg></span>هويتي</button>
     <button data-v="x-blood" data-t="bloodTool" data-tv="me" data-lk="blood" style="--c1:#ef5b6a;--c2:#b4232f"><span class="ic"><svg viewBox="0 0 24 24"><path d="M12 3c3 4 6 7 6 11a6 6 0 0 1-12 0c0-4 3-7 6-11z"/><path d="M9.5 14.5a2.5 2.5 0 0 0 2.5 2.5"/></svg></span>قطرة حياة</button>
     <button data-v="x-swap" data-t="swapTool" data-tv="me" data-lk="swap" style="--c1:#5aa9f0;--c2:#2463c7"><span class="ic"><svg viewBox="0 0 24 24"><path d="M4 8h14l-3-3M20 16H6l3 3"/></svg></span>التبادل</button>
@@ -2272,7 +2276,7 @@ body.v2.dark .v2-hero .hbtns #theme{background:linear-gradient(160deg,#F7C948,#E
         <p class="hint">الإجازة الاعتيادية تتراكم بمعدل 3 أيام عن كل شهر، وأعلى رصيد لها 180 يوماً.</p>
       </div>
     </details>
-    <details class="tool" style="--c1:#9b8cf2;--c2:#5b45c9">
+    <details class="tool" id="shiftTool" style="--c1:#9b8cf2;--c2:#5b45c9">
       <summary><span class="ic"><svg><use href="#i-moon"/></svg></span><span><b>الخفارات</b><small>سجّل خفاراتك واحسب أجورها</small></span></summary>
       <div class="tb">
         <div class="fg">
@@ -2285,7 +2289,7 @@ body.v2.dark .v2-hero .hbtns #theme{background:linear-gradient(160deg,#F7C948,#E
         <div class="lst" id="shList"></div>
       </div>
     </details>
-    <details class="tool" style="--c1:#f5bf47;--c2:#c98a08">
+    <details class="tool" id="loanTool" style="--c1:#f5bf47;--c2:#c98a08">
       <summary><span class="ic"><svg><use href="#i-card"/></svg></span><span><b>حاسبة السلف والقروض</b><small>كم القسط الشهري وكم الفائدة</small></span></summary>
       <div class="tb">
         <div class="fg">
@@ -6567,6 +6571,55 @@ try{(function(){
   ov.addEventListener('click',e=>{if(e.target===ov)close()});
   load();setInterval(load,30000);
   document.addEventListener('visibilitychange',()=>{if(!document.hidden)load()});
+})();}catch(_){}
+
+/* ===== v4.6: leaderboard (المتصدرون) — most-liked members ===== */
+try{(function(){
+  const tile=document.getElementById('leadTile');
+  if(!tile||document.getElementById('lbOv'))return;
+  const sty=document.createElement('style');sty.id='v46css';
+  sty.textContent=`
+  .lb-ov{position:fixed;inset:0;z-index:210;background:rgba(8,30,22,.5);backdrop-filter:blur(3px);display:none}
+  .lb-ov.on{display:block}
+  .lb-sheet{position:absolute;top:0;right:0;width:min(420px,94vw);height:100%;background:var(--bg,#f4f8f6);
+    box-shadow:-12px 0 44px -16px rgba(0,0,0,.45);display:flex;flex-direction:column;direction:rtl;animation:lbIn .22s ease-out}
+  @keyframes lbIn{from{transform:translateX(100%)}to{transform:none}}
+  .lb-hd{display:flex;align-items:center;justify-content:space-between;padding:16px 18px;background:linear-gradient(135deg,#f5bf47,#d18a00);color:#3a2a00}
+  .lb-hd b{font-size:17px;font-weight:800}
+  .lb-hd button{border:0;background:rgba(255,255,255,.35);width:30px;height:30px;border-radius:50%;font-size:16px;color:#3a2a00;cursor:pointer}
+  .lb-sub{font-size:12px;color:var(--mut,#5E7A71);padding:11px 16px 2px;line-height:1.6}
+  .lb-list{flex:1;overflow-y:auto;padding:10px 12px 22px;display:flex;flex-direction:column;align-items:stretch;gap:8px}
+  .lb-i{display:flex;align-items:center;gap:12px;width:100%;box-sizing:border-box;background:var(--card,#fff);border:1px solid var(--line,#e8efe9);border-radius:14px;padding:11px 13px}
+  html[data-theme="dark"] .lb-i{background:#13241d}
+  .lb-i .rk{font-size:17px;font-weight:800;width:30px;text-align:center;flex:none;color:var(--mut,#789)}
+  .lb-i .nm{flex:1;min-width:0;font-weight:700;font-size:14px;color:var(--ink,#243);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  html[data-theme="dark"] .lb-i .nm{color:#dcebe3}
+  .lb-i .nm small{font-weight:700;color:#0a7a59}
+  .lb-i .lk{flex:none;font-size:13px;font-weight:800;color:#e0355a}
+  .lb-i.me{border:2px solid #0a7a59;background:#eafaf3}
+  html[data-theme="dark"] .lb-i.me{background:rgba(10,122,89,.18)}
+  .lb-i.top{background:linear-gradient(135deg,#fff8e8,#fff);border-color:#f0d58a}
+  html[data-theme="dark"] .lb-i.top{background:rgba(245,191,71,.12)}
+  .lb-empty{text-align:center;color:var(--mut,#789);padding:46px 22px;font-size:14px;line-height:1.8}`;
+  document.head.appendChild(sty);
+  const ov=document.createElement('div');ov.className='lb-ov';ov.id='lbOv';
+  ov.innerHTML='<div class="lb-sheet"><div class="lb-hd"><b>\u{1F3C6} المتصدرون</b><button id="lbX" aria-label="إغلاق">✕</button></div><div class="lb-sub">الأعضاء الأكثر تفاعلاً — حسب الإعجابات التي نالوها على تعليقاتهم</div><div class="lb-list" id="lbList"><div class="lb-empty">…</div></div></div>';
+  document.body.appendChild(ov);
+  const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+  const medal=i=>i===0?'\u{1F947}':i===1?'\u{1F948}':i===2?'\u{1F949}':(i+1);
+  function close(){ov.classList.remove('on')}
+  async function openLB(){
+    ov.classList.add('on');const list=ov.querySelector('#lbList');
+    list.innerHTML='<div class="lb-empty">جارِ التحميل…</div>';
+    let me='';try{me=(typeof myName==='function'&&myName())||''}catch(_){}
+    try{const rows=await rpc('rw_leaderboard');
+      if(!rows||!rows.length){list.innerHTML='<div class="lb-empty">لا يوجد تفاعل كافٍ بعد — كن أول المتصدرين! قيّم وعلّق وتفاعل مع زملائك.</div>';return}
+      list.innerHTML=rows.map((r,i)=>{const mine=me&&r.name===me;return '<div class="lb-i'+(i<3?' top':'')+(mine?' me':'')+'"><span class="rk">'+medal(i)+'</span><span class="nm">'+esc(r.name)+(mine?' <small>(أنت)</small>':'')+'</span><span class="lk">❤️ '+(r.likes||0)+'</span></div>';}).join('');
+    }catch(e){list.innerHTML='<div class="lb-empty">تعذّر التحميل — افتح التطبيق من رابط الموقع وحاول مجدداً.</div>';}
+  }
+  tile.addEventListener('click',e=>{e.stopImmediatePropagation();e.preventDefault();openLB();},true);
+  ov.querySelector('#lbX').onclick=close;
+  ov.addEventListener('click',e=>{if(e.target===ov)close()});
 })();}catch(_){}
 
 }
