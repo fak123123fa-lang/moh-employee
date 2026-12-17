@@ -7023,6 +7023,50 @@ try{(function(){
   try{var cur=location.hash.slice(1);if(cur&&cur!=='salary'&&cur!=='admin'){document.body.classList.add('inview');setHeaderHidden(true);}}catch(e){}
 })();}catch(_){}
 
+
+/* ===== v5.3: service cards (like الأساسية) + tidy header icons + snappier entry ===== */
+try{(function(){
+  if(document.getElementById('v53css'))return;
+  var s=document.createElement('style');s.id='v53css';
+  s.textContent=''+
+  /* ---- snappier view entry (less lag / jitter) ---- */
+  '.view{animation-duration:.16s!important}'+
+  'html{scroll-behavior:auto!important}'+
+
+  /* ---- "كل الخدمات" tiles become compact coloured cards like الأساسية ---- */
+  '#nav .v2-grid[data-g="0"],#nav .v2-grid[data-g="1"],#nav .v2-grid[data-g="2"]{grid-template-columns:1fr 1fr!important;gap:8px!important}'+
+  '#nav .v2-grid[data-g="0"] button,#nav .v2-grid[data-g="1"] button,#nav .v2-grid[data-g="2"] button{'+
+    'display:flex!important;flex-direction:row!important;align-items:center!important;justify-content:flex-start!important;'+
+    'gap:9px!important;text-align:start!important;padding:8px 11px!important;min-height:52px!important;'+
+    'border-radius:15px!important;color:#fff!important;font-size:13px!important;font-weight:800!important;line-height:1.25!important;'+
+    'box-shadow:0 5px 13px -8px rgba(10,40,30,.45),inset 0 1px 0 rgba(255,255,255,.22)!important;overflow:hidden;position:relative}'+
+  '#nav .v2-grid[data-g="0"] button::after,#nav .v2-grid[data-g="1"] button::after,#nav .v2-grid[data-g="2"] button::after{'+
+    'content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(120% 85% at 88% 8%,rgba(255,255,255,.22),rgba(255,255,255,0) 55%)}'+
+  '#nav .v2-grid[data-g="0"] button .ic,#nav .v2-grid[data-g="1"] button .ic,#nav .v2-grid[data-g="2"] button .ic{'+
+    'width:34px!important;height:34px!important;min-width:34px!important;flex:none!important;border-radius:10px!important;margin:0!important;'+
+    'background:rgba(255,255,255,.22)!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.42)!important;filter:none!important;position:relative;z-index:1}'+
+  '#nav .v2-grid[data-g="0"] button .ic .v2-g,#nav .v2-grid[data-g="1"] button .ic .v2-g,#nav .v2-grid[data-g="2"] button .ic .v2-g{font-size:18px!important}'+
+  '#nav .v2-grid[data-g="0"] button .ic svg,#nav .v2-grid[data-g="1"] button .ic svg,#nav .v2-grid[data-g="2"] button .ic svg{width:17px!important;height:17px!important}'+
+  '#nav .v2-grid button:active{transform:scale(.96)!important;transition:transform .06s}'+
+  /* section colours (two shades alternating, like الأساسية) */
+  '#nav .v2-grid[data-g="0"] button{background:linear-gradient(145deg,#4C9AE0,#235FB4)!important}'+
+  '#nav .v2-grid[data-g="0"] button:nth-child(even){background:linear-gradient(145deg,#2FA585,#0E5F48)!important}'+
+  '#nav .v2-grid[data-g="1"] button{background:linear-gradient(145deg,#F2788A,#C93C55)!important}'+
+  '#nav .v2-grid[data-g="1"] button:nth-child(even){background:linear-gradient(145deg,#F39A5F,#D86134)!important}'+
+  '#nav .v2-grid[data-g="2"] button{background:linear-gradient(145deg,#2BBBA6,#0F8073)!important}'+
+  '#nav .v2-grid[data-g="2"] button:nth-child(even){background:linear-gradient(145deg,#6C7BE0,#3B45B8)!important}'+
+
+  /* ---- tidy, prominent, smaller header icon row ---- */
+  '.v2-hero .hbtns{display:flex!important;flex-wrap:wrap!important;gap:7px!important;justify-content:flex-end!important;align-items:center!important;max-width:100%!important;row-gap:7px!important}'+
+  '.v2-hero .hbtns .ib{width:34px!important;height:34px!important;min-width:34px!important;border-radius:11px!important;'+
+    'background:rgba(255,255,255,.17)!important;border:1px solid rgba(255,255,255,.25)!important;box-shadow:0 3px 9px -4px rgba(0,0,0,.45)!important;'+
+    'display:grid!important;place-items:center!important;padding:0!important}'+
+  '.v2-hero .hbtns .ib svg{width:18px!important;height:18px!important}'+
+  '.v2-hero .hbtns .ib:active{transform:scale(.9)!important;transition:transform .06s}'+
+  '.v2-hero .hbtns .ntf-wrap .ib{background:rgba(255,255,255,.26)!important}';
+  document.head.appendChild(s);
+})();}catch(_){}
+
 }
 </script>
 </body>
