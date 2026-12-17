@@ -6974,7 +6974,7 @@ try{(function(){
   var chip=document.createElement('div');chip.id='backChip';
   chip.innerHTML='<button type="button" id="backChipBtn">\u2192 \u0631\u062c\u0648\u0639</button><b id="backChipT"></b>';
   wrap.insertBefore(chip,wrap.firstChild);
-  document.getElementById('backChipBtn').addEventListener('click',function(){try{clearSolo()}catch(e){}location.hash='salary';});
+  document.getElementById('backChipBtn').addEventListener('click',function(){document.body.removeAttribute('data-focsal');try{clearSolo()}catch(e){}if(location.hash==='#salary'){try{show('salary')}catch(e){}}else location.hash='salary';setTimeout(function(){window.scrollTo({top:0,behavior:'auto'})},30);});
 
   var TITLES={profile:'\u0645\u0644\u0641\u064a',leave:'\u0625\u062c\u0627\u0632\u0627\u062a\u064a',me:'\u062e\u062f\u0645\u0627\u062a\u064a',tools:'\u0623\u062f\u0648\u0627\u062a\u064a',forms:'\u0646\u0645\u0627\u0630\u062c',health:'\u0635\u062d\u062a\u064a',protect:'\u062d\u0645\u0627\u064a\u062a\u064a',family:'\u0639\u0627\u0626\u0644\u062a\u064a',guide:'\u062f\u0644\u064a\u0644\u064a',news:'\u0627\u0644\u0623\u062e\u0628\u0627\u0631',pension:'\u0627\u0644\u062a\u0642\u0627\u0639\u062f \u0648\u0646\u0647\u0627\u064a\u0629 \u0627\u0644\u062e\u062f\u0645\u0629'};
 
@@ -6992,14 +6992,33 @@ try{(function(){
     show=function(v){
       _show(v);
       try{
-        var home=(v==='salary'||!v||v==='admin');
+        var focsal=document.body.getAttribute('data-focsal')==='1';
+        if(v&&v!=='salary'){document.body.removeAttribute('data-focsal');focsal=false;}
+        var home=((v==='salary'||!v||v==='admin')&&!focsal);
         document.body.classList.toggle('inview',!home);
         setHeaderHidden(!home);
-        var t=document.getElementById('backChipT');if(t)t.textContent=home?'':(TITLES[v]||'');
-        if(!home){var j=function(){window.scrollTo({top:0,behavior:'auto'})};j();setTimeout(j,50);setTimeout(j,160);}
+        var t=document.getElementById('backChipT');if(t)t.textContent=home?'':(focsal&&(v==='salary'||!v)?'الراتب':(TITLES[v]||''));
+        if(!home&&!focsal){var j=function(){window.scrollTo({top:0,behavior:'auto'})};j();setTimeout(j,50);setTimeout(j,160);}
       }catch(e){}
     };
   }
+  /* ---- make the "الراتب" tile open focused at the top (like the others) ---- */
+  try{
+    var focusSalary=function(){
+      document.body.setAttribute('data-focsal','1');
+      try{(typeof _show==='function'?_show:show)('salary');}catch(_){}
+      document.body.classList.add('inview');setHeaderHidden(true);
+      try{document.querySelector('.dock').classList.add('mini');}catch(_){}
+      var t=document.getElementById('backChipT');if(t)t.textContent='الراتب';
+      var go=function(){try{var st=document.getElementById('st1');if(st){var y=st.getBoundingClientRect().top+(window.scrollY||0)-6;window.scrollTo({top:Math.max(0,y),behavior:'auto'});}else window.scrollTo({top:0,behavior:'auto'});}catch(_){}};
+      go();setTimeout(go,60);setTimeout(go,170);setTimeout(go,300);
+    };
+    document.addEventListener('click',function(e){
+      var b=e.target.closest('#nav button[data-v="salary"]');if(!b)return;
+      e.stopImmediatePropagation();e.preventDefault();
+      focusSalary();
+    },true);
+  }catch(e){}
   /* make sure initial state is correct */
   try{var cur=location.hash.slice(1);if(cur&&cur!=='salary'&&cur!=='admin'){document.body.classList.add('inview');setHeaderHidden(true);}}catch(e){}
 })();}catch(_){}
