@@ -6921,6 +6921,39 @@ try{(function(){
   }catch(e){}
 })();}catch(_){}
 
+
+/* ===== v5.1: open every section/tool at the top (no leftover scroll) + compact home ===== */
+try{(function(){
+  if(document.getElementById('v51css'))return;
+  var s=document.createElement('style');s.id='v51css';
+  s.textContent=''+
+  /* --- compact the home so it is shorter and tidier --- */
+  '.v2-main{margin-bottom:11px!important}'+
+  '.v2-main button{min-height:58px!important;padding-top:11px!important}'+
+  '.v2-sec{margin:9px 4px 6px!important}'+
+  '.v2-grid{gap:6px 5px!important;margin-bottom:9px!important}'+
+  '.v2-grid+.v2-sec,.v2-sec+.v2-grid{margin-top:4px!important}'+
+  '#nav .v2-grid[data-g="0"],#nav .v2-grid[data-g="1"],#nav .v2-grid[data-g="2"]{row-gap:7px!important}'+
+  '.v2-hero{margin-bottom:10px!important}';
+  document.head.appendChild(s);
+
+  var nav=document.getElementById('nav');if(!nav)return;
+  /* after any icon tap that opens a section/tool view, jump to the very top of that content */
+  var jump=function(){window.scrollTo({top:0,behavior:'auto'});};
+  nav.addEventListener('click',function(e){
+    var b=e.target.closest('button[data-v],button[data-t]');if(!b)return;
+    var v=b.dataset.v||b.dataset.tv;
+    if(v==='salary')return;           /* home has its own scroll behaviour */
+    setTimeout(jump,0);setTimeout(jump,70);setTimeout(jump,180);
+  },false);
+  /* also catch hash navigations to a non-home view (e.g. from strip / shortcuts) */
+  addEventListener('hashchange',function(){
+    var h=location.hash.slice(1);
+    if(!h||h==='salary'||h==='news')return;
+    setTimeout(jump,30);setTimeout(jump,150);
+  });
+})();}catch(_){}
+
 }
 </script>
 </body>
