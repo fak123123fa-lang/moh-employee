@@ -1,0 +1,28 @@
+<!doctype html><html dir="rtl"><head><meta charset="utf-8"><style>
+*{margin:0;box-sizing:border-box}html,body{width:960px;height:480px;overflow:hidden;font-family:Tajawal,sans-serif}
+body{background:radial-gradient(80% 120% at 100% 0%,#1C8A6C 0%,transparent 60%),linear-gradient(150deg,#0E5B45,#06301F);color:#fff;position:relative}
+.ring{position:absolute;border-radius:50%;border:40px solid rgba(255,255,255,.05)}
+.sc{position:absolute;inset:0;display:flex;align-items:center;padding:0 60px;gap:40px;opacity:0}
+.tx{flex:1}.tx small{display:inline-block;background:#E2A82B;color:#3a2a00;font-weight:800;font-size:18px;padding:6px 16px;border-radius:999px;margin-bottom:16px}
+.tx h1{font-size:52px;font-weight:900;line-height:1.15;letter-spacing:-.5px}.tx p{font-size:22px;opacity:.85;margin-top:12px;line-height:1.5}
+.ph{width:230px;height:460px;margin-top:70px;border-radius:34px;background:#0b1512;padding:8px;box-shadow:0 30px 60px -20px rgba(0,0,0,.6),0 0 0 2px rgba(255,255,255,.12);flex:none;overflow:hidden}
+.ph img{width:100%;border-radius:26px;display:block}
+.brand{flex-direction:column;justify-content:center;text-align:center;gap:10px}
+.brand svg{width:120px;height:100px}.brand h1{font-size:72px;font-weight:900}.brand p{font-size:26px;opacity:.85}
+.gold{color:#FFD36E}
+.s1{animation:sc 4s 0s both}.s2{animation:sc 4s 3.6s both}.s3{animation:sc 4s 7.2s both}.s4{animation:sc 4s 10.8s both}.s5{animation:last 4.4s 14.4s both}
+@keyframes sc{0%{opacity:0;transform:translateX(-30px)}12%{opacity:1;transform:none}85%{opacity:1;transform:none}100%{opacity:0;transform:translateX(30px)}}
+@keyframes last{0%{opacity:0;transform:scale(.96)}12%{opacity:1;transform:none}100%{opacity:1}}
+.sc .ph img{animation:pan 4s linear both;animation-delay:inherit}
+@keyframes pan{from{transform:translateY(0)}to{transform:translateY(-14%)}}
+.cta{display:inline-block;margin-top:22px;background:#E2A82B;color:#3a2a00;font-weight:900;font-size:26px;padding:12px 30px;border-radius:16px}
+.bar{position:absolute;left:0;right:0;bottom:0;height:6px;background:linear-gradient(90deg,transparent,#E2A82B,transparent)}
+</style></head><body>
+<div class="ring" style="width:420px;height:420px;left:-140px;bottom:-200px"></div><div class="ring" style="width:260px;height:260px;right:-90px;top:-120px"></div>
+<div class="sc brand s1"><svg viewBox="0 0 60 50"><path d="M30 46C10 33 4 22 8 13c4-8 14-9 22 0 8-9 18-8 22 0 4 9-2 20-22 33z" fill="none" stroke="#fff" stroke-width="4.5" stroke-linejoin="round"/><path d="M6 27h12l4-8 6 15 5-11 3 4h18" fill="none" stroke="#E2A82B" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg><h1>موظف الصحة</h1><p>رفيقك الوظيفي والصحي والعائلي</p></div>
+<div class="sc s2"><div class="tx"><small>💰 الراتب</small><h1>احسب راتبك<br><span class="gold">بدقة وبثواني</span></h1><p>المخصصات والاستقطاعات حسب مجموعتك واختصاصك وشهادتك</p></div><div class="ph" style="animation-delay:3.6s"><img src="salary.png"></div></div>
+<div class="sc s3"><div class="tx"><small>🗂 خدماتك</small><h1>إجازاتك وعلاواتك<br><span class="gold">وتقاعدك بمكان واحد</span></h1><p>مواعيدك، إضبارتك، أمومتي، والنماذج الرسمية</p></div><div class="ph"><img src="svc.png"></div></div>
+<div class="sc s4"><div class="tx"><small>🔍 بحث ذكي</small><h1>اكتب أي كلمة<br><span class="gold">وتوصل للخدمة فوراً</span></h1><p>«تقاعد» · «إجازة» · «ولادة» · «علاوة»</p></div><div class="ph"><img src="search.png" style="animation:none"></div></div>
+<div class="sc brand s5"><h1 style="font-size:58px">مجاني لكل منتسبي<br><span class="gold">وزارة الصحة</span></h1><p>🔐 بياناتك محمية · يشتغل بدون إنترنت</p><div><span class="cta">ثبّته الآن ←</span></div></div>
+<div class="bar"></div>
+</body></html>
