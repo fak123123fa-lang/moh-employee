@@ -5479,7 +5479,7 @@ document.body.classList.add('v2');
   const greet=()=>{const h=new Date().getHours();return h<12?'صباح الخير ☀️':h<17?'نهارك سعيد 🌤':'مساء الخير 🌙'};
   function sync(){try{
     $('v2Gr').textContent=greet();
-    const nm=(window.X&&X.me&&X.me.name)||'';$('v2Nm').textContent=nm?nm.split(' ').slice(0,2).join(' '):'زميلنا في الصحة';
+    const nm=((typeof X!=='undefined'&&X.me&&X.me.name)||'');$('v2Nm').textContent=nm?nm:'زميلنا في الصحة';
     if(X&&X.me&&X.me.photo)$('v2Av').src=X.me.photo;
     $('v2Net').innerHTML=($('dockNet').textContent||'0').replace(/\s*د\.ع/,'')+'<i>د.ع</i>';
     const s=$('strip')&&$('strip').querySelector('*');const t=(s?s.innerText:'').split('\n')[0];$('v2Nx').textContent=t?'🗓 '+t:'';
@@ -6649,6 +6649,524 @@ try{(function(){
   .v2 #nav .v2-main button:active{transform:scale(.96)}
   body.v2.dark .v2 #nav .v2-main button{box-shadow:0 12px 24px -14px rgba(0,0,0,.65),inset 0 1px 0 rgba(255,255,255,.18)!important}`;
   document.head.appendChild(s);
+})();}catch(_){}
+
+/* ===== v4.9: professional leave upgrade (summary ring + types + projection + official request) ===== */
+try{(function(){
+  if(!document.getElementById('lvTool')||document.getElementById('lvPro'))return;
+  var tb=document.querySelector('#lvTool .tb');if(!tb)return;
+  var kpi=document.getElementById('lvKpi');
+  /* ---- styles ---- */
+  var s=document.createElement('style');s.id='lvProCss';
+  s.textContent=''+
+  '.lv-pro{margin:4px 0 2px}'+
+  '.lv-ring-wrap{display:flex;align-items:center;gap:16px;background:linear-gradient(135deg,#eef6ff,#f7fbff);border:1px solid #d8e8fb;border-radius:18px;padding:14px 16px;margin:10px 0}'+
+  'html[data-theme="dark"] .lv-ring-wrap{background:#13202e;border-color:#20344a}'+
+  '.lv-ring{position:relative;width:96px;height:96px;flex:none}'+
+  '.lv-ring svg{transform:rotate(-90deg)}'+
+  '.lv-ring .cc{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center}'+
+  '.lv-ring .cc b{font-size:24px;font-weight:800;color:#1c5cbe;line-height:1}'+
+  'html[data-theme="dark"] .lv-ring .cc b{color:#6db1ff}'+
+  '.lv-ring .cc span{font-size:10px;color:var(--mut,#789)}'+
+  '.lv-ring-info{flex:1;min-width:0}'+
+  '.lv-ring-info .t{font-size:13px;font-weight:700;color:var(--ink,#243);margin-bottom:6px}'+
+  '.lv-chips{display:flex;flex-wrap:wrap;gap:6px}'+
+  '.lv-chip{font-size:11.5px;font-weight:700;padding:4px 9px;border-radius:999px;background:#fff;border:1px solid #e3edf7;color:#355}'+
+  'html[data-theme="dark"] .lv-chip{background:#0f1b27;border-color:#24384f;color:#bcd}'+
+  '.lv-chip b{color:#1c5cbe}'+
+  '.lv-alert{display:flex;gap:8px;align-items:flex-start;font-size:12.5px;line-height:1.6;border-radius:12px;padding:9px 11px;margin:8px 0;font-weight:600}'+
+  '.lv-alert.warn{background:#fff6e6;border:1px solid #f3d79a;color:#7a5600}'+
+  '.lv-alert.ok{background:#eafaf2;border:1px solid #bfe8d2;color:#0a6b47}'+
+  'html[data-theme="dark"] .lv-alert.warn{background:#2a2110;border-color:#5a4617;color:#f0c674}'+
+  'html[data-theme="dark"] .lv-alert.ok{background:#102a1f;border-color:#1f5a40;color:#7fd9ab}'+
+  '.lv-proj{background:var(--card,#fff);border:1px solid var(--line,#e8efe9);border-radius:14px;padding:11px 13px;margin:8px 0}'+
+  'html[data-theme="dark"] .lv-proj{background:#13241d}'+
+  '.lv-proj h4{margin:0 0 7px;font-size:13px}'+
+  '.lv-proj .pr{margin-top:8px;font-size:13.5px;font-weight:700;color:var(--ink,#243)}'+
+  '.lv-proj .pr b{color:#1c5cbe;font-size:17px}'+
+  '.lv-reqbtn{width:100%;justify-content:center;margin-top:10px;background:linear-gradient(135deg,#1c8f6a,#0a6b47)!important;color:#fff!important;border:0!important;font-weight:800!important;padding:12px!important;border-radius:14px!important;display:flex;align-items:center;gap:8px;font-size:14.5px;cursor:pointer}'+
+  /* request overlay */
+  '.rq-ov{position:fixed;inset:0;z-index:230;background:rgba(8,30,22,.55);backdrop-filter:blur(3px);display:none;overflow-y:auto}'+
+  '.rq-ov.on{display:block}'+
+  '.rq-sheet{max-width:560px;margin:18px auto;background:var(--bg,#f4f8f6);border-radius:20px;overflow:hidden;direction:rtl;box-shadow:0 24px 60px -20px rgba(0,0,0,.5)}'+
+  '.rq-hd{display:flex;align-items:center;justify-content:space-between;padding:15px 18px;background:linear-gradient(135deg,#1c8f6a,#0a6b47);color:#fff}'+
+  '.rq-hd b{font-size:16px;font-weight:800}'+
+  '.rq-hd button{border:0;background:rgba(255,255,255,.25);width:30px;height:30px;border-radius:50%;color:#fff;font-size:16px;cursor:pointer}'+
+  '.rq-bd{padding:14px 16px}'+
+  '.rq-bd .fg{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-bottom:9px}'+
+  '.rq-bd label{font-size:12px;font-weight:600;color:var(--mut,#5a6762);display:block;margin-bottom:3px}'+
+  '.rq-bd input,.rq-bd select,.rq-bd textarea{width:100%;box-sizing:border-box;padding:9px 10px;border:1px solid var(--line,#dde7e1);border-radius:10px;font:inherit;background:var(--card,#fff);color:var(--ink,#243)}'+
+  '.rq-bd textarea{min-height:46px;resize:vertical}'+
+  '.rq-full{grid-column:1 / -1}'+
+  '.rq-prev{margin-top:10px;text-align:center}'+
+  '.rq-prev img{max-width:100%;border-radius:12px;border:1px solid var(--line,#e8efe9);box-shadow:0 8px 22px -12px rgba(0,0,0,.4)}'+
+  '.rq-acts{display:flex;gap:8px;margin-top:11px}'+
+  '.rq-acts button{flex:1;padding:11px;border-radius:12px;border:0;font-weight:800;font-size:13.5px;cursor:pointer}'+
+  '.rq-dl{background:#0a6b47;color:#fff}.rq-sh{background:#1c5cbe;color:#fff}.rq-pr{background:#eef3f0;color:#243}';
+  document.head.appendChild(s);
+
+  /* ---- inject summary + projection + button into the tool ---- */
+  var box=document.createElement('div');box.className='lv-pro';box.id='lvPro';
+  box.innerHTML=
+   '<div class="lv-ring-wrap"><div class="lv-ring"><svg width="96" height="96" viewBox="0 0 96 96">'+
+   '<circle cx="48" cy="48" r="40" fill="none" stroke="#e3edf7" stroke-width="10"/>'+
+   '<circle id="lvRingArc" cx="48" cy="48" r="40" fill="none" stroke="#1c8f6a" stroke-width="10" stroke-linecap="round" stroke-dasharray="251.2" stroke-dashoffset="251.2"/>'+
+   '</svg><div class="cc"><b id="lvRingN">0</b><span>يوم متبقٍ</span></div></div>'+
+   '<div class="lv-ring-info"><div class="t">رصيدك الاعتيادي من أصل 180 يوم</div><div class="lv-chips" id="lvChips"></div></div></div>'+
+   '<div id="lvAlerts"></div>'+
+   '<div class="lv-proj"><h4>🔮 توقّع رصيدك مستقبلاً</h4>'+
+   '<label for="lvProjD" style="font-size:12px;color:var(--mut,#5a6762)">لو ما أخذت إجازة، شكد راح يصير رصيدك بتاريخ:</label>'+
+   '<input id="lvProjD" type="date" style="margin-top:5px;padding:9px 10px;border:1px solid var(--line,#dde7e1);border-radius:10px;font:inherit;width:100%;box-sizing:border-box;background:var(--card,#fff);color:var(--ink,#243)">'+
+   '<div class="pr" id="lvProjOut"></div></div>'+
+   '<button class="lv-reqbtn" id="lvReqBtn">📄 استمارة طلب إجازة رسمية</button>';
+  if(kpi&&kpi.parentNode){kpi.parentNode.insertBefore(box,kpi.nextSibling);}else{tb.insertBefore(box,tb.firstChild);}
+
+  /* ---- helpers ---- */
+  function daysOf(i){return dd(pd(i.from),pd(i.to))+1;}
+  function usedType(t,y){var items=X.lv.items||[];return items.filter(function(i){return i.type===t&&(y==null||pd(i.from).getFullYear()===y);}).reduce(function(a,i){return a+daysOf(i);},0);}
+  function curBal(){var T=today(),accr=Math.round((X.lv.year/12)*(T.getMonth()+1));return Math.max(0,Math.min(180,(+X.lv.acc||0)+accr-usedType('اعتيادية',T.getFullYear())));}
+
+  /* ---- enhanced render (wrap original renderLv) ---- */
+  var orig=(typeof renderLv==='function')?renderLv:null;
+  function enhance(){
+    try{
+      var T=today(),Y=T.getFullYear(),bal=curBal();
+      var arc=document.getElementById('lvRingArc'),C=251.2;
+      var pct=Math.max(0,Math.min(1,bal/180));
+      if(arc){arc.style.strokeDashoffset=(C*(1-pct)).toFixed(1);arc.setAttribute('stroke',bal>=170?'#e0a106':bal<=5?'#d94c4c':'#1c8f6a');}
+      var rn=document.getElementById('lvRingN');if(rn)rn.textContent=bal;
+      var ua=usedType('اعتيادية',Y),um=usedType('مرضية',Y),ub=usedType('بدون راتب',Y),uo=(X.lv.items||[]).filter(function(i){return ['اعتيادية','مرضية','بدون راتب'].indexOf(i.type)<0&&pd(i.from).getFullYear()===Y;}).reduce(function(a,i){return a+daysOf(i);},0);
+      var ch=document.getElementById('lvChips');
+      if(ch)ch.innerHTML=
+        '<span class="lv-chip">اعتيادية '+Y+': <b>'+ua+'</b> يوم</span>'+
+        '<span class="lv-chip">مرضية: <b>'+um+'</b> يوم</span>'+
+        (ub?'<span class="lv-chip">بدون راتب: <b>'+ub+'</b> يوم</span>':'')+
+        (uo?'<span class="lv-chip">أخرى: <b>'+uo+'</b> يوم</span>':'');
+      var al=document.getElementById('lvAlerts'),h='';
+      if(bal>=170)h+='<div class="lv-alert warn">⚠️<span>رصيدك قارب السقف (180 يوم). استخدم جزءاً منه قبل أن تخسر ما يزيد — ما فوق 180 لا يُحتسب.</span></div>';
+      if(bal>120)h+='<div class="lv-alert ok">✅<span>تگدر تاخذ لحد 120 يوماً متواصلة براتب تام بالمرة الواحدة.</span></div>';
+      else if(bal>0)h+='<div class="lv-alert ok">✅<span>رصيدك كله ('+bal+' يوم) تگدر تاخذه براتب تام.</span></div>';
+      if(um>=150)h+='<div class="lv-alert warn">🏥<span>إجازاتك المرضية اقتربت من 180 يوماً براتب تام خلال 5 سنوات — راجع الموارد البشرية.</span></div>';
+      if(al)al.innerHTML=h;
+      proj();
+    }catch(e){}
+  }
+  function proj(){
+    var el=document.getElementById('lvProjOut'),di=document.getElementById('lvProjD');if(!el||!di)return;
+    if(!di.value){el.innerHTML='<span style="font-weight:500;color:var(--mut,#789)">اختر تاريخاً لرؤية الرصيد المتوقع</span>';return;}
+    var D=pd(di.value),T=today();
+    if(D<=T){el.innerHTML='<span style="font-weight:500;color:var(--mut,#789)">اختر تاريخاً مستقبلياً</span>';return;}
+    var add=(X.lv.year/365)*Math.max(0,dd(T,D));
+    var pb=Math.min(180,Math.round(curBal()+add));
+    el.innerHTML='رصيدك المتوقع: <b>'+pb+'</b> يوم'+(pb>=180?' <span style="font-size:11px;color:#e0a106">(بلغ السقف)</span>':'');
+  }
+  if(orig){renderLv=function(){orig();enhance();};}else{renderLv=enhance;}
+  var pd_in=document.getElementById('lvProjD');if(pd_in)pd_in.addEventListener('input',proj);
+  try{renderLv();}catch(e){}
+
+  /* ========== official leave request generator ========== */
+  var ov=document.createElement('div');ov.className='rq-ov';ov.id='rqOv';
+  ov.innerHTML=
+   '<div class="rq-sheet"><div class="rq-hd"><b>📄 استمارة طلب إجازة</b><button id="rqX">✕</button></div>'+
+   '<div class="rq-bd">'+
+   '<div class="fg">'+
+   '<div><label>النوع</label><select id="rqType"><option>اعتيادية</option><option>مرضية</option><option>زمنية</option><option>بدون راتب</option><option>حج أو عمرة</option><option>زواج</option><option>وفاة</option><option>أمومة</option></select></div>'+
+   '<div><label>عدد الأيام</label><input id="rqDays" type="number" min="1" readonly></div>'+
+   '<div><label>من تاريخ</label><input id="rqFrom" type="date"></div>'+
+   '<div><label>إلى تاريخ</label><input id="rqTo" type="date"></div>'+
+   '</div>'+
+   '<div style="margin-bottom:9px"><label class="rq-full">السبب (اختياري)</label><textarea id="rqReason" placeholder="مثال: ظرف عائلي"></textarea></div>'+
+   '<div style="margin-bottom:9px"><label>إلى السيد (جهة الموافقة)</label><input id="rqTo2" placeholder="مثال: السيد مدير المركز المحترم"></div>'+
+   '<button class="lv-reqbtn" id="rqGen" style="margin-top:2px">🖨️ توليد الاستمارة</button>'+
+   '<div class="rq-prev" id="rqPrev"></div>'+
+   '<div class="rq-acts" id="rqActs" style="display:none"><button class="rq-dl" id="rqDl">⬇️ تحميل</button><button class="rq-sh" id="rqSh">↗️ مشاركة</button><button class="rq-pr" id="rqPr">🖨️ طباعة</button></div>'+
+   '</div></div>';
+  document.body.appendChild(ov);
+  var rqImg=null,rqBlob=null;
+  function openReq(){
+    document.getElementById('rqType').value=(document.getElementById('lvType')||{}).value||'اعتيادية';
+    document.getElementById('rqFrom').value=(document.getElementById('lvFrom')||{}).value||iso(today());
+    document.getElementById('rqTo').value=(document.getElementById('lvTo')||{}).value||iso(today());
+    syncDays();ov.classList.add('on');document.getElementById('rqPrev').innerHTML='';document.getElementById('rqActs').style.display='none';
+  }
+  function syncDays(){var f=document.getElementById('rqFrom').value,t=document.getElementById('rqTo').value;document.getElementById('rqDays').value=(f&&t&&t>=f)?(dd(pd(f),pd(t))+1):'';}
+  document.getElementById('lvReqBtn').onclick=openReq;
+  document.getElementById('rqX').onclick=function(){ov.classList.remove('on');};
+  ov.addEventListener('click',function(e){if(e.target===ov)ov.classList.remove('on');});
+  ['rqFrom','rqTo'].forEach(function(id){document.getElementById(id).addEventListener('change',function(){var f=document.getElementById('rqFrom'),t=document.getElementById('rqTo');if(t.value&&f.value&&t.value<f.value)t.value=f.value;syncDays();});});
+
+  function val(id){var e=document.getElementById(id);return e?(e.value||'').trim():'';}
+  async function genReq(){
+    try{await document.fonts.ready;}catch(e){}
+    var name=val('mName')||(X.me&&X.me.name)||'';
+    var to2=val('rqTo2')||'السيد المدير المحترم';
+    var type=val('rqType'),from=val('rqFrom'),to=val('rqTo'),reason=val('rqReason');
+    var days=(from&&to&&to>=from)?(dd(pd(from),pd(to))+1):0;
+    var bal=curBal();
+    var FF;try{FF=getComputedStyle(document.body).fontFamily||'Tahoma, Arial, sans-serif';}catch(e){FF='Tahoma, Arial, sans-serif';}
+    var W=1240,H=1754,c=document.createElement('canvas');c.width=W;c.height=H;var x=c.getContext('2d');
+    var F=function(w,s){return w+' '+s+'px '+FF;};
+    x.fillStyle='#ffffff';x.fillRect(0,0,W,H);
+    x.strokeStyle='#0a6b47';x.lineWidth=3;x.strokeRect(44,44,W-88,H-88);
+    x.direction='rtl';x.textAlign='center';
+    // pre-wrap body to measure height
+    var body='أرجو التفضل بالموافقة على منحي إجازة ('+type+') لمدة ('+days+') يوماً، اعتباراً من '+dl(pd(from))+' ولغاية '+dl(pd(to))+'،'+(reason?(' وذلك '+reason+'.'):'.')+' علماً أن رصيدي المتبقي من الإجازات الاعتيادية ('+bal+') يوماً. ولكم جزيل الشكر والتقدير.';
+    x.font=F('500',31);
+    var words=body.split(' '),line='',lines=[],maxW=W-260;
+    for(var i=0;i<words.length;i++){var test=line?(line+' '+words[i]):words[i];if(x.measureText(test).width>maxW&&line){lines.push(line);line=words[i];}else line=test;}
+    if(line)lines.push(line);
+    var lh=58;
+    // estimate total content height for vertical centering
+    var nameRows=(name?1:0);
+    var total=84/*title*/+76/*to*/+70/*subject*/+lines.length*lh+70/*gap*/+52/*signer h*/+(nameRows+2)*48+30+170/*boxes*/;
+    var y=Math.max(150,Math.round((H-total)/2));
+    // title box
+    x.fillStyle='#eaf4ef';x.strokeStyle='#0a6b47';x.lineWidth=2;
+    if(x.roundRect){x.beginPath();x.roundRect(W/2-215,y,430,74,16);x.fill();x.stroke();}else{x.fillRect(W/2-215,y,430,74);x.strokeRect(W/2-215,y,430,74);}
+    x.fillStyle='#0a6b47';x.font=F('800',42);x.fillText('استمارة طلب إجازة',W/2,y+50);y+=74+66;
+    // to
+    x.fillStyle='#111827';x.font=F('700',33);x.fillText('إلى / '+to2,W/2,y);y+=74;
+    // subject
+    x.fillStyle='#0a6b47';x.font=F('700',32);x.fillText('م / طلب إجازة '+type,W/2,y);y+=70;
+    // body centered
+    x.fillStyle='#1a2430';x.font=F('500',31);
+    for(var j=0;j<lines.length;j++){x.fillText(lines[j],W/2,y);y+=lh;}
+    y+=60;
+    // signer centered
+    x.fillStyle='#111827';x.font=F('700',31);x.fillText('مقدّم الطلب',W/2,y);y+=52;
+    x.font=F('500',29);x.fillStyle='#374151';
+    if(name){x.fillText('الاسم: '+name,W/2,y);y+=48;}
+    x.fillText('التوقيع: ....................',W/2,y);y+=48;
+    x.fillText('التاريخ:      /      /', W/2,y);y+=66;
+    // approval boxes
+    var by=y+6,bw=(W-280)/3,bx0=140;
+    var boxes=['تأييد المسؤول المباشر','موافقة الموارد البشرية','مصادقة المدير'];
+    for(var b=0;b<3;b++){var bx=bx0+b*(bw+20);x.strokeStyle='#c3d3e6';x.lineWidth=1.5;
+      if(x.roundRect){x.beginPath();x.roundRect(bx,by,bw,168,14);x.stroke();}else x.strokeRect(bx,by,bw,168);
+      x.textAlign='center';x.fillStyle='#55657a';x.font=F('700',24);x.fillText(boxes[b],bx+bw/2,by+44);
+      x.fillStyle='#9aa7b8';x.font=F('400',20);x.fillText('التوقيع',bx+bw/2,by+142);}
+    return c;
+  }
+  document.getElementById('rqGen').onclick=async function(){
+    var from=val('rqFrom'),to=val('rqTo');if(!from||!to||to<from){alert('تأكد من تاريخي البداية والنهاية');return;}
+    this.textContent='⏳ جارِ التوليد…';
+    try{var cv=await genReq();var url=cv.toDataURL('image/png');rqImg=url;
+      rqBlob=await new Promise(function(r){cv.toBlob(r,'image/png');});
+      document.getElementById('rqPrev').innerHTML='<img src="'+url+'" alt="استمارة">';
+      document.getElementById('rqActs').style.display='flex';
+    }catch(e){alert('تعذّر التوليد');}
+    this.textContent='🖨️ توليد الاستمارة';
+  };
+  document.getElementById('rqDl').onclick=function(){if(!rqImg)return;var a=document.createElement('a');a.href=rqImg;a.download='طلب-إجازة.png';a.click();};
+  document.getElementById('rqSh').onclick=async function(){try{if(rqBlob&&navigator.canShare){var f=new File([rqBlob],'طلب-إجازة.png',{type:'image/png'});if(navigator.canShare({files:[f]})){await navigator.share({files:[f],title:'طلب إجازة'});return;}}}catch(e){}if(rqImg){var a=document.createElement('a');a.href=rqImg;a.download='طلب-إجازة.png';a.click();}};
+  document.getElementById('rqPr').onclick=function(){if(!rqImg)return;var w=window.open('');if(!w)return;w.document.write('<img src="'+rqImg+'" style="width:100%" onload="print()">');w.document.close();};
+})();}catch(_){}
+
+
+/* ===== v5.0: UX polish — instant taps, focused open (scroll tool to top), clearer back, tidy leave ===== */
+try{(function(){
+  if(document.getElementById('v50css'))return;
+  var s=document.createElement('style');s.id='v50css';
+  s.textContent=''+
+  '*{-webkit-tap-highlight-color:rgba(0,0,0,0)}'+
+  'button,summary,[data-v],[data-go],[data-t],[data-xs],[data-del],.sp,.seg,.v2-main button,#nav button,.lv-reqbtn,.rq-acts button,.rq-dl,.rq-sh,.rq-pr,label,select,input{touch-action:manipulation}'+
+  'button,summary{ -webkit-user-select:none;user-select:none}'+
+  '#nav button:active{transform:scale(.94)!important;transition:transform .06s ease}'+
+  '.v2-main button:active{transform:scale(.97)!important;transition:transform .06s ease}'+
+  'summary:active{opacity:.85}'+
+  /* clearer, sticky back bar */
+  '.solo-bar{position:sticky;top:0;z-index:30;background:var(--bg,#f4f8f6);padding:12px 0 10px;margin:0 0 12px!important;border-bottom:1px solid var(--line,#e8efe9)}'+
+  'html[data-theme="dark"] .solo-bar{background:#0e1713}'+
+  '.solo-bar button{background:linear-gradient(135deg,#1c8f6a,#0a6b47)!important;color:#fff!important;box-shadow:0 7px 16px -9px rgba(10,107,71,.75)!important;padding:10px 18px!important;font-weight:800!important;font-size:14px!important;border-radius:14px!important;display:inline-flex;align-items:center;gap:7px;cursor:pointer}'+
+  '.solo-bar button:active{transform:scale(.96)}'+
+  '.solo-bar b{font-size:16px;font-weight:800}';
+  document.head.appendChild(s);
+
+  /* ---- focus an opened tool at the very top (no leftover downward scroll) ---- */
+  try{
+    if(typeof openSolo==='function'){
+      var _os=openSolo;
+      openSolo=function(v,id,t){
+        _os(v,id,t);
+        var f=function(){var bar=document.querySelector('.solo-bar');if(bar){var y=bar.getBoundingClientRect().top+(window.scrollY||window.pageYOffset)-4;window.scrollTo({top:Math.max(0,y),behavior:'auto'});}};
+        setTimeout(f,80);setTimeout(f,190);setTimeout(f,340);
+      };
+    }
+  }catch(e){}
+
+  /* ---- tidy + reorder the leave tool for a cleaner, clearer flow ---- */
+  try{
+    var tb=document.querySelector('#lvTool .tb');
+    var pro=document.getElementById('lvPro');
+    if(tb&&pro){
+      /* hide the old redundant KPI row (ring already shows the balance + breakdown) */
+      var kpi=document.getElementById('lvKpi');if(kpi)kpi.style.display='none';
+      /* move the summary/ring block to the very top of the tool */
+      tb.insertBefore(pro,tb.firstChild);
+      /* collapse the "opening balance / annual entitlement" setup fields into a tidy accordion */
+      var acc=document.getElementById('lvAcc');
+      if(acc){
+        var fg=acc.closest('.fg');
+        if(fg&&!document.getElementById('lvSetup')){
+          var det=document.createElement('details');det.id='lvSetup';det.style.cssText='margin:10px 0;border:1px solid var(--line,#e8efe9);border-radius:12px;overflow:hidden';
+          var sum=document.createElement('summary');sum.textContent='⚙️ إعداد الرصيد (الرصيد المتراكم والاستحقاق السنوي)';
+          sum.style.cssText='cursor:pointer;padding:11px 13px;font-weight:700;font-size:13px;color:var(--ink,#243);background:var(--card,#fff);list-style:none';
+          fg.parentNode.insertBefore(det,fg);det.appendChild(sum);det.appendChild(fg);
+          fg.style.cssText=(fg.style.cssText||'')+';padding:12px 13px';
+        }
+      }
+      /* give the add-leave heading a tidy divider look */
+      var hs=tb.querySelectorAll('h4');hs.forEach(function(h){if(/إضافة إجازة/.test(h.textContent)){h.style.cssText='margin:16px 0 8px;padding-top:12px;border-top:1px dashed var(--line,#e2ece6);font-size:14px';}});
+    }
+  }catch(e){}
+})();}catch(_){}
+
+
+/* ===== v5.1: open every section/tool at the top (no leftover scroll) + compact home ===== */
+try{(function(){
+  if(document.getElementById('v51css'))return;
+  var s=document.createElement('style');s.id='v51css';
+  s.textContent=''+
+  /* --- compact the home so it is shorter and tidier --- */
+  '.v2-main{margin-bottom:11px!important}'+
+  '.v2-main button{min-height:58px!important;padding-top:11px!important}'+
+  '.v2-sec{margin:9px 4px 6px!important}'+
+  '.v2-grid{gap:6px 5px!important;margin-bottom:9px!important}'+
+  '.v2-grid+.v2-sec,.v2-sec+.v2-grid{margin-top:4px!important}'+
+  '#nav .v2-grid[data-g="0"],#nav .v2-grid[data-g="1"],#nav .v2-grid[data-g="2"]{row-gap:7px!important}'+
+  '.v2-hero{margin-bottom:10px!important}';
+  document.head.appendChild(s);
+
+  var nav=document.getElementById('nav');if(!nav)return;
+  /* after any icon tap that opens a section/tool view, jump to the very top of that content */
+  var jump=function(){window.scrollTo({top:0,behavior:'auto'});};
+  nav.addEventListener('click',function(e){
+    var b=e.target.closest('button[data-v],button[data-t]');if(!b)return;
+    var v=b.dataset.v||b.dataset.tv;
+    if(v==='salary')return;           /* home has its own scroll behaviour */
+    setTimeout(jump,0);setTimeout(jump,70);setTimeout(jump,180);
+  },false);
+  /* also catch hash navigations to a non-home view (e.g. from strip / shortcuts) */
+  addEventListener('hashchange',function(){
+    var h=location.hash.slice(1);
+    if(!h||h==='salary'||h==='news')return;
+    setTimeout(jump,30);setTimeout(jump,150);
+  });
+})();}catch(_){}
+
+
+/* ===== v5.2: open any section at the very top — hide the home header while a section is open ===== */
+try{(function(){
+  if(document.getElementById('v52css'))return;
+  var s=document.createElement('style');s.id='v52css';
+  s.textContent=''+
+  '.hdr-off{display:none!important}'+
+  '#backChip{position:sticky;top:0;z-index:40;display:none;align-items:center;gap:10px;padding:12px 0 10px;margin:0 0 10px;background:var(--bg,#f4f8f6);border-bottom:1px solid var(--line,#e8efe9)}'+
+  'html[data-theme="dark"] #backChip{background:#0e1713}'+
+  'body.inview:not(.solo) #backChip{display:flex}'+
+  '#backChip button{border:0;border-radius:14px;padding:10px 18px;font-family:inherit;font-weight:800;font-size:14px;color:#fff;background:linear-gradient(135deg,#1c8f6a,#0a6b47);box-shadow:0 7px 16px -9px rgba(10,107,71,.7);cursor:pointer;display:inline-flex;align-items:center;gap:7px;touch-action:manipulation}'+
+  '#backChip button:active{transform:scale(.96)}'+
+  '#backChip b{font-size:16px;font-weight:800;color:var(--ink,#243)}';
+  document.head.appendChild(s);
+
+  var wrap=document.querySelector('.wrap')||document.body;
+  /* back chip at the very top of the content */
+  var chip=document.createElement('div');chip.id='backChip';
+  chip.innerHTML='<button type="button" id="backChipBtn">\u2192 \u0631\u062c\u0648\u0639</button><b id="backChipT"></b>';
+  wrap.insertBefore(chip,wrap.firstChild);
+  document.getElementById('backChipBtn').addEventListener('click',function(){document.body.removeAttribute('data-focsal');try{clearSolo()}catch(e){}if(location.hash==='#salary'){try{show('salary')}catch(e){}}else location.hash='salary';setTimeout(function(){window.scrollTo({top:0,behavior:'auto'})},30);});
+
+  var TITLES={profile:'\u0645\u0644\u0641\u064a',leave:'\u0625\u062c\u0627\u0632\u0627\u062a\u064a',me:'\u062e\u062f\u0645\u0627\u062a\u064a',tools:'\u0623\u062f\u0648\u0627\u062a\u064a',forms:'\u0646\u0645\u0627\u0630\u062c',health:'\u0635\u062d\u062a\u064a',protect:'\u062d\u0645\u0627\u064a\u062a\u064a',family:'\u0639\u0627\u0626\u0644\u062a\u064a',guide:'\u062f\u0644\u064a\u0644\u064a',news:'\u0627\u0644\u0623\u062e\u0628\u0627\u0631',pension:'\u0627\u0644\u062a\u0642\u0627\u0639\u062f \u0648\u0646\u0647\u0627\u064a\u0629 \u0627\u0644\u062e\u062f\u0645\u0629'};
+
+  function setHeaderHidden(hide){
+    try{[].slice.call(wrap.children).forEach(function(ch){
+      if(ch.id==='backChip')return;
+      if(ch.classList&&(ch.classList.contains('view')||ch.classList.contains('v2-tabs')||ch.classList.contains('dock')))return;
+      if(hide){ch.style.setProperty('display','none','important');ch.setAttribute('data-hdroff','1');}
+      else if(ch.getAttribute('data-hdroff')){ch.style.removeProperty('display');ch.removeAttribute('data-hdroff');}
+    });}catch(e){}
+  }
+
+  if(typeof show==='function'){
+    var _show=show;
+    show=function(v){
+      _show(v);
+      try{
+        var focsal=document.body.getAttribute('data-focsal')==='1';
+        if(v&&v!=='salary'){document.body.removeAttribute('data-focsal');focsal=false;}
+        var home=((v==='salary'||!v||v==='admin')&&!focsal);
+        document.body.classList.toggle('inview',!home);
+        setHeaderHidden(!home);
+        var t=document.getElementById('backChipT');if(t)t.textContent=home?'':(focsal&&(v==='salary'||!v)?'الراتب':(TITLES[v]||''));
+        if(!home&&!focsal){var j=function(){window.scrollTo({top:0,behavior:'auto'})};j();setTimeout(j,50);setTimeout(j,160);}
+      }catch(e){}
+    };
+  }
+  /* ---- make the "الراتب" tile open focused at the top (like the others) ---- */
+  try{
+    var focusSalary=function(){
+      document.body.setAttribute('data-focsal','1');
+      try{(typeof _show==='function'?_show:show)('salary');}catch(_){}
+      document.body.classList.add('inview');setHeaderHidden(true);
+      try{document.querySelector('.dock').classList.add('mini');}catch(_){}
+      var t=document.getElementById('backChipT');if(t)t.textContent='الراتب';
+      var go=function(){try{var st=document.getElementById('st1');if(st){var y=st.getBoundingClientRect().top+(window.scrollY||0)-6;window.scrollTo({top:Math.max(0,y),behavior:'auto'});}else window.scrollTo({top:0,behavior:'auto'});}catch(_){}};
+      go();setTimeout(go,60);setTimeout(go,170);setTimeout(go,300);
+    };
+    document.addEventListener('click',function(e){
+      var b=e.target.closest('#nav button[data-v="salary"]');if(!b)return;
+      e.stopImmediatePropagation();e.preventDefault();
+      focusSalary();
+    },true);
+  }catch(e){}
+  /* make sure initial state is correct */
+  try{var cur=location.hash.slice(1);if(cur&&cur!=='salary'&&cur!=='admin'){document.body.classList.add('inview');setHeaderHidden(true);}}catch(e){}
+})();}catch(_){}
+
+
+/* ===== v5.3: service cards (like الأساسية) + tidy header icons + snappier entry ===== */
+try{(function(){
+  if(document.getElementById('v53css'))return;
+  var s=document.createElement('style');s.id='v53css';
+  s.textContent=''+
+  /* ---- snappier view entry (less lag / jitter) ---- */
+  '.view{animation-duration:.16s!important}'+
+  'html{scroll-behavior:auto!important}'+
+
+  /* ---- "كل الخدمات" tiles become compact coloured cards like الأساسية ---- */
+  '#nav .v2-grid[data-g="0"],#nav .v2-grid[data-g="1"],#nav .v2-grid[data-g="2"]{grid-template-columns:1fr 1fr!important;gap:8px!important}'+
+  '#nav .v2-grid[data-g="0"] button,#nav .v2-grid[data-g="1"] button,#nav .v2-grid[data-g="2"] button{'+
+    'display:flex!important;flex-direction:row!important;align-items:center!important;justify-content:flex-start!important;'+
+    'gap:9px!important;text-align:start!important;padding:8px 11px!important;min-height:52px!important;'+
+    'border-radius:15px!important;color:#fff!important;font-size:13px!important;font-weight:800!important;line-height:1.25!important;'+
+    'box-shadow:0 5px 13px -8px rgba(10,40,30,.45),inset 0 1px 0 rgba(255,255,255,.22)!important;overflow:hidden;position:relative}'+
+  '#nav .v2-grid[data-g="0"] button::after,#nav .v2-grid[data-g="1"] button::after,#nav .v2-grid[data-g="2"] button::after{'+
+    'content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(120% 85% at 88% 8%,rgba(255,255,255,.22),rgba(255,255,255,0) 55%)}'+
+  '#nav .v2-grid[data-g="0"] button .ic,#nav .v2-grid[data-g="1"] button .ic,#nav .v2-grid[data-g="2"] button .ic{'+
+    'width:34px!important;height:34px!important;min-width:34px!important;flex:none!important;border-radius:10px!important;margin:0!important;'+
+    'background:rgba(255,255,255,.22)!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.42)!important;filter:none!important;position:relative;z-index:1}'+
+  '#nav .v2-grid[data-g="0"] button .ic .v2-g,#nav .v2-grid[data-g="1"] button .ic .v2-g,#nav .v2-grid[data-g="2"] button .ic .v2-g{font-size:18px!important}'+
+  '#nav .v2-grid[data-g="0"] button .ic svg,#nav .v2-grid[data-g="1"] button .ic svg,#nav .v2-grid[data-g="2"] button .ic svg{width:17px!important;height:17px!important}'+
+  '#nav .v2-grid button:active{transform:scale(.96)!important;transition:transform .06s}'+
+  /* section colours (two shades alternating, like الأساسية) */
+  '#nav .v2-grid[data-g="0"] button{background:linear-gradient(145deg,#4C9AE0,#235FB4)!important}'+
+  '#nav .v2-grid[data-g="0"] button:nth-child(even){background:linear-gradient(145deg,#2FA585,#0E5F48)!important}'+
+  '#nav .v2-grid[data-g="1"] button{background:linear-gradient(145deg,#F2788A,#C93C55)!important}'+
+  '#nav .v2-grid[data-g="1"] button:nth-child(even){background:linear-gradient(145deg,#F39A5F,#D86134)!important}'+
+  '#nav .v2-grid[data-g="2"] button{background:linear-gradient(145deg,#2BBBA6,#0F8073)!important}'+
+  '#nav .v2-grid[data-g="2"] button:nth-child(even){background:linear-gradient(145deg,#6C7BE0,#3B45B8)!important}'+
+
+  /* ---- tidy, prominent, smaller header icon row ---- */
+  '.v2-hero .hbtns{display:flex!important;flex-wrap:wrap!important;gap:7px!important;justify-content:flex-end!important;align-items:center!important;max-width:100%!important;row-gap:7px!important}'+
+  '.v2-hero .hbtns .ib{width:34px!important;height:34px!important;min-width:34px!important;border-radius:11px!important;'+
+    'background:rgba(255,255,255,.17)!important;border:1px solid rgba(255,255,255,.25)!important;box-shadow:0 3px 9px -4px rgba(0,0,0,.45)!important;'+
+    'display:grid!important;place-items:center!important;padding:0!important}'+
+  '.v2-hero .hbtns .ib svg{width:18px!important;height:18px!important}'+
+  '.v2-hero .hbtns .ib:active{transform:scale(.9)!important;transition:transform .06s}'+
+  '.v2-hero .hbtns .ntf-wrap .ib{background:rgba(255,255,255,.26)!important}';
+  document.head.appendChild(s);
+})();}catch(_){}
+
+
+/* ===== v5.4: cardify ملفاتي/قريباً like the rest + compact (strip-like) hero ===== */
+try{(function(){
+  if(document.getElementById('v54css'))return;
+  var s=document.createElement('style');s.id='v54css';
+  s.textContent=''+
+  /* ---- "ملفاتي وحقوقي" (#xStrip) as gold cards, 2 per row ---- */
+  '#xStrip{display:grid!important;grid-template-columns:1fr 1fr!important;gap:8px!important;overflow:visible!important;padding:0!important;scrollbar-width:none}'+
+  '#xStrip::-webkit-scrollbar{display:none}'+
+  '#xStrip button{display:flex!important;flex-direction:row!important;align-items:center!important;justify-content:flex-start!important;'+
+    'gap:9px!important;flex:none!important;width:auto!important;min-width:0!important;padding:8px 11px!important;min-height:52px!important;'+
+    'border-radius:15px!important;background:linear-gradient(145deg,#F0BE4C,#C98A12)!important;color:#fff!important;'+
+    'font-size:13px!important;font-weight:800!important;line-height:1.25!important;white-space:normal!important;'+
+    'box-shadow:0 5px 13px -8px rgba(10,40,30,.45),inset 0 1px 0 rgba(255,255,255,.22)!important;overflow:hidden;position:relative}'+
+  '#xStrip button:nth-child(even){background:linear-gradient(145deg,#E8A24A,#C47510)!important}'+
+  '#xStrip button::after{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(120% 85% at 88% 8%,rgba(255,255,255,.22),rgba(255,255,255,0) 55%)}'+
+  '#xStrip button i,#xStrip button .ic{width:34px!important;height:34px!important;min-width:34px!important;flex:none!important;border-radius:10px!important;'+
+    'background:rgba(255,255,255,.24)!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.42)!important;display:grid!important;place-items:center!important;margin:0!important;position:relative;z-index:1}'+
+  '#xStrip button i svg,#xStrip button .ic svg{width:18px!important;height:18px!important;stroke:#fff!important}'+
+  '#xStrip button .v2-g{font-size:18px!important}'+
+  '#xStrip button:active{transform:scale(.96)!important;transition:transform .06s}'+
+
+  /* ---- "قريباً بالتطبيق" (data-g=3) as slate cards, 2 per row ---- */
+  '#nav .v2-grid[data-g="3"]{display:grid!important;grid-template-columns:1fr 1fr!important;gap:8px!important;overflow:visible!important;padding:0!important}'+
+  '#nav .v2-grid[data-g="3"] button{display:flex!important;flex-direction:row!important;align-items:center!important;justify-content:flex-start!important;'+
+    'gap:9px!important;flex:none!important;width:auto!important;padding:8px 11px!important;min-height:52px!important;border-radius:15px!important;'+
+    'background:linear-gradient(145deg,#93A1AF,#5E6B78)!important;color:#fff!important;font-size:13px!important;font-weight:800!important;'+
+    'box-shadow:0 5px 13px -8px rgba(10,40,30,.4),inset 0 1px 0 rgba(255,255,255,.2)!important;overflow:hidden;position:relative}'+
+  '#nav .v2-grid[data-g="3"] button .ic{width:34px!important;height:34px!important;min-width:34px!important;flex:none!important;border-radius:10px!important;'+
+    'background:rgba(255,255,255,.26)!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.4)!important;filter:none!important;margin:0!important;position:relative;z-index:1}'+
+  '#nav .v2-grid[data-g="3"] button .ic .v2-g{font-size:18px!important}'+
+  '#nav .v2-grid[data-g="3"] button .ic svg{width:17px!important;height:17px!important}'+
+  '#nav .v2-grid[data-g="3"] button{color:#fff!important}'+
+
+  /* ---- smaller, tidier hero ---- */
+  '.v2-hero{padding:11px 13px 12px!important;margin:6px 0 9px!important;border-radius:22px!important}'+
+  '.v2-hero::before{width:150px!important;height:150px!important;left:-30px!important;bottom:-50px!important;border-width:20px!important}'+
+  '.v2-hero h1{font-size:19px!important}'+
+  '.v2-hero .v2-net{margin-top:8px!important;padding:9px 11px!important;border-radius:14px!important}'+
+  '.v2-hero .v2-net .big,.v2-hero .v2-net b{font-size:21px!important}';
+  document.head.appendChild(s);
+  /* force grid layout on these two strips (stylesheet override was being beaten) */
+  function gridify(){
+    try{
+      var xs=document.getElementById('xStrip');
+      if(xs){xs.style.setProperty('display','grid','important');xs.style.setProperty('grid-template-columns','1fr 1fr','important');xs.style.setProperty('grid-auto-flow','row','important');xs.style.setProperty('overflow','visible','important');
+        [].forEach.call(xs.children,function(btn,idx){var S=btn.style;S.setProperty('flex','none','important');S.setProperty('width','100%','important');S.setProperty('min-width','0','important');S.setProperty('justify-self','stretch','important');S.setProperty('box-sizing','border-box','important');S.setProperty('display','flex','important');S.setProperty('flex-direction','row','important');S.setProperty('align-items','center','important');S.setProperty('justify-content','flex-start','important');S.setProperty('min-height','52px','important');S.setProperty('padding','8px 11px','important');S.setProperty('border-radius','15px','important');S.setProperty('color','#fff','important');S.setProperty('background',(idx%2?'linear-gradient(145deg,#E8A24A,#C47510)':'linear-gradient(145deg,#F0BE4C,#C98A12)'),'important');S.setProperty('box-shadow','0 5px 13px -8px rgba(10,40,30,.45), inset 0 1px 0 rgba(255,255,255,.22)','important');});}
+      var g3=document.querySelector('#nav .v2-grid[data-g="3"]');
+      if(g3){g3.style.setProperty('display','grid','important');g3.style.setProperty('grid-template-columns','1fr 1fr','important');g3.style.setProperty('grid-auto-flow','row','important');g3.style.setProperty('overflow','visible','important');
+        [].forEach.call(g3.children,function(btn){btn.style.setProperty('flex','none','important');btn.style.setProperty('width','auto','important');});}
+    }catch(e){}
+  }
+  gridify();[300,700,1500,2200,3200].forEach(function(ms){setTimeout(gridify,ms);});
+})();}catch(_){}
+
+
+/* ===== v5.5: full name + login greeting + clearer coloured header icons ===== */
+try{(function(){
+  if(document.getElementById('v55css'))return;
+  var s=document.createElement('style');s.id='v55css';
+  s.textContent=''+
+  /* let the full name show (wrap instead of clip) */
+  '#v2Nm{white-space:normal!important;line-height:1.25!important;font-size:16px!important;max-width:62vw}'+
+  /* clearer, distinct colours for the header icons so each is visible */
+  '.v2-hero .hbtns .ib{border:0!important;color:#fff!important;box-shadow:0 4px 10px -4px rgba(0,0,0,.45)!important}'+
+  '.v2-hero .hbtns #acctBtn{background:linear-gradient(160deg,#5AA9F0,#2463C7)!important}'+
+  '.v2-hero .hbtns .v2-sbtn{background:linear-gradient(160deg,#2BC4B0,#0F7F72)!important}'+
+  '.v2-hero .hbtns #hueBtn{background:linear-gradient(160deg,#B07CF0,#6D37C9)!important}'+
+  '.v2-hero .hbtns #ntfBtn{background:linear-gradient(160deg,#F2788A,#D13B55)!important}'+
+  '.v2-hero .hbtns .ntf-wrap .ib{background:linear-gradient(160deg,#F2788A,#D13B55)!important}'+
+  '.v2-hero .hbtns #updTop{background:linear-gradient(160deg,#FFFFFF,#E6EEF0)!important}'+
+  '.v2-hero .hbtns #updTop svg{stroke:#0E5B45!important}'+
+  '.v2-hero .hbtns #lgBtn{background:linear-gradient(160deg,#2FB07C,#0E6A48)!important;position:relative}'+
+  '.v2-hero .hbtns #lgBtn b{font-size:9px!important;position:absolute;bottom:1px;left:3px;color:#fff;font-weight:800}'+
+  '.v2-hero .hbtns #theme{background:linear-gradient(160deg,#8B7CF6,#4B37B8)!important}'+
+  '.v2-hero .hbtns .ib svg{stroke:#fff!important}'+
+  '.v2-hero .hbtns #updTop svg{stroke:#0E5B45!important}'+
+  /* welcome greeting toast */
+  '.wc-toast{position:fixed;top:-80px;left:50%;transform:translateX(-50%);z-index:300;background:linear-gradient(135deg,#1C8F6A,#0A6B47);color:#fff;'+
+    'padding:11px 20px;border-radius:999px;box-shadow:0 14px 32px -12px rgba(10,107,71,.7);display:flex;align-items:center;gap:9px;'+
+    'font-weight:800;font-size:14px;max-width:90vw;opacity:0;transition:top .4s cubic-bezier(.2,.8,.2,1),opacity .4s;direction:rtl}'+
+  '.wc-toast.on{top:14px;opacity:1}'+
+  '.wc-toast span{font-weight:600;font-size:13px;opacity:.95;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}';
+  document.head.appendChild(s);
+
+  /* login greeting toast — shows each time the app is opened */
+  function welcome(){
+    try{
+      if(document.querySelector('.wc-toast'))return;
+      var nm=((typeof X!=='undefined'&&X.me&&X.me.name)||'');
+      var h=new Date().getHours();
+      var g=h<12?'صباح الخير ☀️':h<17?'نهارك سعيد 🌤':'مساء الخير 🌙';
+      var t=document.createElement('div');t.className='wc-toast';
+      t.innerHTML='<b>'+g+'</b><span>'+(nm?('أهلاً '+nm+' 🌸'):'نوّرت التطبيق 🌸')+'</span>';
+      document.body.appendChild(t);
+      requestAnimationFrame(function(){t.classList.add('on');});
+      setTimeout(function(){t.classList.remove('on');setTimeout(function(){try{t.remove()}catch(e){}},450);},3800);
+    }catch(e){}
+  }
+  setTimeout(welcome,1000);
 })();}catch(_){}
 
 }
