@@ -7067,6 +7067,61 @@ try{(function(){
   document.head.appendChild(s);
 })();}catch(_){}
 
+
+/* ===== v5.4: cardify ملفاتي/قريباً like the rest + compact (strip-like) hero ===== */
+try{(function(){
+  if(document.getElementById('v54css'))return;
+  var s=document.createElement('style');s.id='v54css';
+  s.textContent=''+
+  /* ---- "ملفاتي وحقوقي" (#xStrip) as gold cards, 2 per row ---- */
+  '#xStrip{display:grid!important;grid-template-columns:1fr 1fr!important;gap:8px!important;overflow:visible!important;padding:0!important;scrollbar-width:none}'+
+  '#xStrip::-webkit-scrollbar{display:none}'+
+  '#xStrip button{display:flex!important;flex-direction:row!important;align-items:center!important;justify-content:flex-start!important;'+
+    'gap:9px!important;flex:none!important;width:auto!important;min-width:0!important;padding:8px 11px!important;min-height:52px!important;'+
+    'border-radius:15px!important;background:linear-gradient(145deg,#F0BE4C,#C98A12)!important;color:#fff!important;'+
+    'font-size:13px!important;font-weight:800!important;line-height:1.25!important;white-space:normal!important;'+
+    'box-shadow:0 5px 13px -8px rgba(10,40,30,.45),inset 0 1px 0 rgba(255,255,255,.22)!important;overflow:hidden;position:relative}'+
+  '#xStrip button:nth-child(even){background:linear-gradient(145deg,#E8A24A,#C47510)!important}'+
+  '#xStrip button::after{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(120% 85% at 88% 8%,rgba(255,255,255,.22),rgba(255,255,255,0) 55%)}'+
+  '#xStrip button i,#xStrip button .ic{width:34px!important;height:34px!important;min-width:34px!important;flex:none!important;border-radius:10px!important;'+
+    'background:rgba(255,255,255,.24)!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.42)!important;display:grid!important;place-items:center!important;margin:0!important;position:relative;z-index:1}'+
+  '#xStrip button i svg,#xStrip button .ic svg{width:18px!important;height:18px!important;stroke:#fff!important}'+
+  '#xStrip button .v2-g{font-size:18px!important}'+
+  '#xStrip button:active{transform:scale(.96)!important;transition:transform .06s}'+
+
+  /* ---- "قريباً بالتطبيق" (data-g=3) as slate cards, 2 per row ---- */
+  '#nav .v2-grid[data-g="3"]{display:grid!important;grid-template-columns:1fr 1fr!important;gap:8px!important;overflow:visible!important;padding:0!important}'+
+  '#nav .v2-grid[data-g="3"] button{display:flex!important;flex-direction:row!important;align-items:center!important;justify-content:flex-start!important;'+
+    'gap:9px!important;flex:none!important;width:auto!important;padding:8px 11px!important;min-height:52px!important;border-radius:15px!important;'+
+    'background:linear-gradient(145deg,#93A1AF,#5E6B78)!important;color:#fff!important;font-size:13px!important;font-weight:800!important;'+
+    'box-shadow:0 5px 13px -8px rgba(10,40,30,.4),inset 0 1px 0 rgba(255,255,255,.2)!important;overflow:hidden;position:relative}'+
+  '#nav .v2-grid[data-g="3"] button .ic{width:34px!important;height:34px!important;min-width:34px!important;flex:none!important;border-radius:10px!important;'+
+    'background:rgba(255,255,255,.26)!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.4)!important;filter:none!important;margin:0!important;position:relative;z-index:1}'+
+  '#nav .v2-grid[data-g="3"] button .ic .v2-g{font-size:18px!important}'+
+  '#nav .v2-grid[data-g="3"] button .ic svg{width:17px!important;height:17px!important}'+
+  '#nav .v2-grid[data-g="3"] button{color:#fff!important}'+
+
+  /* ---- smaller, tidier hero ---- */
+  '.v2-hero{padding:11px 13px 12px!important;margin:6px 0 9px!important;border-radius:22px!important}'+
+  '.v2-hero::before{width:150px!important;height:150px!important;left:-30px!important;bottom:-50px!important;border-width:20px!important}'+
+  '.v2-hero h1{font-size:19px!important}'+
+  '.v2-hero .v2-net{margin-top:8px!important;padding:9px 11px!important;border-radius:14px!important}'+
+  '.v2-hero .v2-net .big,.v2-hero .v2-net b{font-size:21px!important}';
+  document.head.appendChild(s);
+  /* force grid layout on these two strips (stylesheet override was being beaten) */
+  function gridify(){
+    try{
+      var xs=document.getElementById('xStrip');
+      if(xs){xs.style.setProperty('display','grid','important');xs.style.setProperty('grid-template-columns','1fr 1fr','important');xs.style.setProperty('grid-auto-flow','row','important');xs.style.setProperty('overflow','visible','important');
+        [].forEach.call(xs.children,function(btn,idx){var S=btn.style;S.setProperty('flex','none','important');S.setProperty('width','100%','important');S.setProperty('min-width','0','important');S.setProperty('justify-self','stretch','important');S.setProperty('box-sizing','border-box','important');S.setProperty('display','flex','important');S.setProperty('flex-direction','row','important');S.setProperty('align-items','center','important');S.setProperty('justify-content','flex-start','important');S.setProperty('min-height','52px','important');S.setProperty('padding','8px 11px','important');S.setProperty('border-radius','15px','important');S.setProperty('color','#fff','important');S.setProperty('background',(idx%2?'linear-gradient(145deg,#E8A24A,#C47510)':'linear-gradient(145deg,#F0BE4C,#C98A12)'),'important');S.setProperty('box-shadow','0 5px 13px -8px rgba(10,40,30,.45), inset 0 1px 0 rgba(255,255,255,.22)','important');});}
+      var g3=document.querySelector('#nav .v2-grid[data-g="3"]');
+      if(g3){g3.style.setProperty('display','grid','important');g3.style.setProperty('grid-template-columns','1fr 1fr','important');g3.style.setProperty('grid-auto-flow','row','important');g3.style.setProperty('overflow','visible','important');
+        [].forEach.call(g3.children,function(btn){btn.style.setProperty('flex','none','important');btn.style.setProperty('width','auto','important');});}
+    }catch(e){}
+  }
+  gridify();[300,700,1500,2200,3200].forEach(function(ms){setTimeout(gridify,ms);});
+})();}catch(_){}
+
 }
 </script>
 </body>
